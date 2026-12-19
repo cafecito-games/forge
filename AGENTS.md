@@ -36,8 +36,13 @@ editing an existing bullet alone will not pass.
 ## Code and verification
 
 - Update the affected API documentation and user guide alongside behavior changes.
+- Update the [Forge ECS skill](skills/forge-ecs/SKILL.md) when changes affect
+  setup, recommended usage, examples or audit guidance. Check any revised Go
+  examples against the current API.
 - Edit generated API templates in `ecs/internal/generate`, run `task generate` and
   include the regenerated files in the same change.
 - Cover bug fixes with regression tests. Use the Go standard library for assertions.
+- On Linux, see [development dependencies](CONTRIBUTING.md#development) for
+  the Ebitengine build required by `task ci`.
 - Run focused tests while developing and `task ci` for code changes before handoff.
   Run `git diff --check` and report any checks that could not run.

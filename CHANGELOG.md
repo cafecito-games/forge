@@ -4,6 +4,8 @@
 
 ### Added
 
+- Install the Forge ECS skill with `npx skills` to help coding agents set up Forge, write systems and audit existing projects.
+
 ### Changed
 
 ### Fixed

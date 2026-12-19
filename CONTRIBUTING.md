@@ -5,7 +5,18 @@
 ## Development
 
 Forge requires Go 1.26 or later. Use Go 1.26.x, Task 3 and golangci-lint 2.11 to match CI.
-On Linux the Ebitengine example also requires the X11, OpenGL and ALSA development packages listed in [PR Checks](.github/workflows/pr-checks.yml).
+
+On Linux, `task ci` builds the Ebitengine example. On Ubuntu, install the same
+development packages as [PR Checks](.github/workflows/pr-checks.yml) once per
+machine or include them in your development image.
+
+```sh
+sudo apt-get update
+sudo apt-get install -y libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev libxxf86vm-dev libasound2-dev
+```
+
+If the linker reports `cannot find -lXxf86vm`, install `libxxf86vm-dev` and rerun
+`task build`. The runtime package alone lacks the linker name `libXxf86vm.so`.
 
 | Command | What it does |
 | --- | --- |
