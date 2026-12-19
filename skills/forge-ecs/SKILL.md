@@ -83,6 +83,8 @@ func main() {
 - For overlapping reads use initialized `Map1.Get` or `Map2.Get` on live handles.
   Publish after setup, freeze storage and all reachable data, and join before
   mutation. Keep returned pointers local and tracker access outside the phase.
+- Use `filter.Ranges` for row-local work. Give each partition private scratch,
+  join even on panic and keep range cursors within the callback.
 
 ## Audit an existing project
 

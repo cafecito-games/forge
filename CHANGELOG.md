@@ -4,6 +4,7 @@
 
 ### Added
 
+- Process typed query ranges with application scheduling and numbered partitions for reusable scratch.
 - Share initialized Map1.Get and Map2.Get lookups across readers during a frozen read phase.
 - Install the Forge ECS skill with `npx skills` to help coding agents set up Forge, write systems and audit existing projects.
 

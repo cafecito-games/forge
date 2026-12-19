@@ -144,6 +144,7 @@ is available that demonstrates the approach.
 It is the user's responsibility to avoid access to the same entities from parallel queries,
 which could cause data races and performance degradation due to [false sharing](https://en.wikipedia.org/wiki/False_sharing).
 For the two use cases given above, this is guaranteed because the parallel queries affect different [archetypes](../architecture) or relation sub-tables, respectively.
+
 ## Shared indexed reads
 
 When several observers see the same entity, split the observers among workers.
@@ -160,3 +161,36 @@ A structural lock alone cannot synchronize component access.
 Treat pointers as read-only within the phase. Write private output and join all
 readers even on panic before changing the world. Do not extend this guarantee
 to unchecked lookups or other methods. See `examples/multicore`.
+
+## Typed ranges
+
+`Filter0` through `Filter8` support `Ranges(size, dispatch, visit, relations...)`.
+Each nonempty table is divided into contiguous partitions of at most `size`
+rows (a positive integer). One query lock spans planning and synchronous
+dispatch, including when more than 64 partitions are scheduled.
+
+For example, with a configured `Filter1[int]`, an inline dispatcher looks like this.
+
+```go
+filter.Ranges(256, func(count int, run func(int)) {
+    for i := range count {
+        run(i)
+    }
+}, func(part int, rows ecs.Range1[int]) {
+    for rows.Next() {
+        *rows.Get()++
+    }
+})
+```
+
+Before launching workers, reserve private scratch slots for indices
+`[0, count)`. Each index belongs to one partition for this call only.
+Run every index exactly once on success. Exhausting each cursor visits all
+matching rows once. Returning early skips the remaining rows of that
+partition. Do not retain callbacks, cursors or component pointers.
+Avoid shared indirect writes even when rows are disjoint.
+
+A concurrent dispatcher must catch worker panics, stop issuing work, join
+all started work and propagate the panic to the caller. The lock is then
+released. Direct writes remain. Discard incomplete buffered output. See
+`examples/multicore` for bounded dispatch that can run inline when saturated.

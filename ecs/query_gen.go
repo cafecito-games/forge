@@ -90,6 +90,15 @@ func (q *Query0) Close() {
 }
 
 func (q *Query0) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query0) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -131,7 +140,6 @@ func (q *Query0) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -146,9 +154,6 @@ func (q *Query0) nextTable(tables []tableID) bool {
 		q.setTable(q.cursor.table, table)
 		return true
 	}
-	if q.cache != nil {
-		q.Close()
-	}
 	return false
 }
 
@@ -157,6 +162,33 @@ func (q *Query0) setTable(index int32, table *table) {
 	q.table = table
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range0 is a private row cursor valid only during a [Filter0.Ranges] callback.
+// Use Next before reading Entity.
+type Range0 struct {
+	rangeRows
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter0) Ranges(size int, dispatch RangeDispatch, visit func(int, Range0), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range0{
+			rangeRows: span.rows(),
+		})
+	})
 }
 
 // Query1 is a query for 1 components.
@@ -244,6 +276,15 @@ func (q *Query1[A]) Close() {
 }
 
 func (q *Query1[A]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query1[A]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -280,7 +321,6 @@ func (q *Query1[A]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -295,9 +335,6 @@ func (q *Query1[A]) nextTable(tables []tableID) bool {
 		q.setTable(q.cursor.table, table)
 		return true
 	}
-	if q.cache != nil {
-		q.Close()
-	}
 	return false
 }
 
@@ -308,6 +345,40 @@ func (q *Query1[A]) setTable(index int32, table *table) {
 	q.columnPtrA = q.columnA.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range1 is a private row cursor valid only during a [Filter1.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range1[A any] struct {
+	rangeRows
+	colA []A
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range1[A]) Get() *A {
+	return &r.colA[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter1[A]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range1[A]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range1[A]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+		})
+	})
 }
 
 // Query2 is a query for 2 components.
@@ -393,6 +464,15 @@ func (q *Query2[A, B]) Close() {
 }
 
 func (q *Query2[A, B]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query2[A, B]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -429,7 +509,6 @@ func (q *Query2[A, B]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -444,9 +523,6 @@ func (q *Query2[A, B]) nextTable(tables []tableID) bool {
 		q.setTable(q.cursor.table, table)
 		return true
 	}
-	if q.cache != nil {
-		q.Close()
-	}
 	return false
 }
 
@@ -459,6 +535,42 @@ func (q *Query2[A, B]) setTable(index int32, table *table) {
 	q.columnPtrB = q.columnB.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range2 is a private row cursor valid only during a [Filter2.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range2[A any, B any] struct {
+	rangeRows
+	colA []A
+	colB []B
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range2[A, B]) Get() (*A, *B) {
+	return &r.colA[r.row], &r.colB[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter2[A, B]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range2[A, B]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range2[A, B]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+			colB:      rangeColumn[B](span, f.components[1]),
+		})
+	})
 }
 
 // Query3 is a query for 3 components.
@@ -554,6 +666,15 @@ func (q *Query3[A, B, C]) Close() {
 }
 
 func (q *Query3[A, B, C]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query3[A, B, C]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -590,7 +711,6 @@ func (q *Query3[A, B, C]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -604,9 +724,6 @@ func (q *Query3[A, B, C]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
-	}
-	if q.cache != nil {
-		q.Close()
 	}
 	return false
 }
@@ -622,6 +739,44 @@ func (q *Query3[A, B, C]) setTable(index int32, table *table) {
 	q.columnPtrC = q.columnC.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range3 is a private row cursor valid only during a [Filter3.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range3[A any, B any, C any] struct {
+	rangeRows
+	colA []A
+	colB []B
+	colC []C
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range3[A, B, C]) Get() (*A, *B, *C) {
+	return &r.colA[r.row], &r.colB[r.row], &r.colC[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter3[A, B, C]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range3[A, B, C]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range3[A, B, C]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+			colB:      rangeColumn[B](span, f.components[1]),
+			colC:      rangeColumn[C](span, f.components[2]),
+		})
+	})
 }
 
 // Query4 is a query for 4 components.
@@ -721,6 +876,15 @@ func (q *Query4[A, B, C, D]) Close() {
 }
 
 func (q *Query4[A, B, C, D]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query4[A, B, C, D]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -757,7 +921,6 @@ func (q *Query4[A, B, C, D]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -771,9 +934,6 @@ func (q *Query4[A, B, C, D]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
-	}
-	if q.cache != nil {
-		q.Close()
 	}
 	return false
 }
@@ -791,6 +951,46 @@ func (q *Query4[A, B, C, D]) setTable(index int32, table *table) {
 	q.columnPtrD = q.columnD.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range4 is a private row cursor valid only during a [Filter4.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range4[A any, B any, C any, D any] struct {
+	rangeRows
+	colA []A
+	colB []B
+	colC []C
+	colD []D
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range4[A, B, C, D]) Get() (*A, *B, *C, *D) {
+	return &r.colA[r.row], &r.colB[r.row], &r.colC[r.row], &r.colD[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter4[A, B, C, D]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range4[A, B, C, D]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range4[A, B, C, D]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+			colB:      rangeColumn[B](span, f.components[1]),
+			colC:      rangeColumn[C](span, f.components[2]),
+			colD:      rangeColumn[D](span, f.components[3]),
+		})
+	})
 }
 
 // Query5 is a query for 5 components.
@@ -894,6 +1094,15 @@ func (q *Query5[A, B, C, D, E]) Close() {
 }
 
 func (q *Query5[A, B, C, D, E]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query5[A, B, C, D, E]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -930,7 +1139,6 @@ func (q *Query5[A, B, C, D, E]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -944,9 +1152,6 @@ func (q *Query5[A, B, C, D, E]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
-	}
-	if q.cache != nil {
-		q.Close()
 	}
 	return false
 }
@@ -966,6 +1171,48 @@ func (q *Query5[A, B, C, D, E]) setTable(index int32, table *table) {
 	q.columnPtrE = q.columnE.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range5 is a private row cursor valid only during a [Filter5.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range5[A any, B any, C any, D any, E any] struct {
+	rangeRows
+	colA []A
+	colB []B
+	colC []C
+	colD []D
+	colE []E
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range5[A, B, C, D, E]) Get() (*A, *B, *C, *D, *E) {
+	return &r.colA[r.row], &r.colB[r.row], &r.colC[r.row], &r.colD[r.row], &r.colE[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter5[A, B, C, D, E]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range5[A, B, C, D, E]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range5[A, B, C, D, E]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+			colB:      rangeColumn[B](span, f.components[1]),
+			colC:      rangeColumn[C](span, f.components[2]),
+			colD:      rangeColumn[D](span, f.components[3]),
+			colE:      rangeColumn[E](span, f.components[4]),
+		})
+	})
 }
 
 // Query6 is a query for 6 components.
@@ -1073,6 +1320,15 @@ func (q *Query6[A, B, C, D, E, F]) Close() {
 }
 
 func (q *Query6[A, B, C, D, E, F]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query6[A, B, C, D, E, F]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -1109,7 +1365,6 @@ func (q *Query6[A, B, C, D, E, F]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -1123,9 +1378,6 @@ func (q *Query6[A, B, C, D, E, F]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
-	}
-	if q.cache != nil {
-		q.Close()
 	}
 	return false
 }
@@ -1147,6 +1399,50 @@ func (q *Query6[A, B, C, D, E, F]) setTable(index int32, table *table) {
 	q.columnPtrF = q.columnF.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range6 is a private row cursor valid only during a [Filter6.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range6[A any, B any, C any, D any, E any, F any] struct {
+	rangeRows
+	colA []A
+	colB []B
+	colC []C
+	colD []D
+	colE []E
+	colF []F
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range6[A, B, C, D, E, F]) Get() (*A, *B, *C, *D, *E, *F) {
+	return &r.colA[r.row], &r.colB[r.row], &r.colC[r.row], &r.colD[r.row], &r.colE[r.row], &r.colF[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter6[A, B, C, D, E, F]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range6[A, B, C, D, E, F]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range6[A, B, C, D, E, F]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+			colB:      rangeColumn[B](span, f.components[1]),
+			colC:      rangeColumn[C](span, f.components[2]),
+			colD:      rangeColumn[D](span, f.components[3]),
+			colE:      rangeColumn[E](span, f.components[4]),
+			colF:      rangeColumn[F](span, f.components[5]),
+		})
+	})
 }
 
 // Query7 is a query for 7 components.
@@ -1258,6 +1554,15 @@ func (q *Query7[A, B, C, D, E, F, G]) Close() {
 }
 
 func (q *Query7[A, B, C, D, E, F, G]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query7[A, B, C, D, E, F, G]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -1294,7 +1599,6 @@ func (q *Query7[A, B, C, D, E, F, G]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -1308,9 +1612,6 @@ func (q *Query7[A, B, C, D, E, F, G]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
-	}
-	if q.cache != nil {
-		q.Close()
 	}
 	return false
 }
@@ -1334,6 +1635,52 @@ func (q *Query7[A, B, C, D, E, F, G]) setTable(index int32, table *table) {
 	q.columnPtrG = q.columnG.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range7 is a private row cursor valid only during a [Filter7.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range7[A any, B any, C any, D any, E any, F any, G any] struct {
+	rangeRows
+	colA []A
+	colB []B
+	colC []C
+	colD []D
+	colE []E
+	colF []F
+	colG []G
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range7[A, B, C, D, E, F, G]) Get() (*A, *B, *C, *D, *E, *F, *G) {
+	return &r.colA[r.row], &r.colB[r.row], &r.colC[r.row], &r.colD[r.row], &r.colE[r.row], &r.colF[r.row], &r.colG[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter7[A, B, C, D, E, F, G]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range7[A, B, C, D, E, F, G]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range7[A, B, C, D, E, F, G]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+			colB:      rangeColumn[B](span, f.components[1]),
+			colC:      rangeColumn[C](span, f.components[2]),
+			colD:      rangeColumn[D](span, f.components[3]),
+			colE:      rangeColumn[E](span, f.components[4]),
+			colF:      rangeColumn[F](span, f.components[5]),
+			colG:      rangeColumn[G](span, f.components[6]),
+		})
+	})
 }
 
 // Query8 is a query for 8 components.
@@ -1449,6 +1796,15 @@ func (q *Query8[A, B, C, D, E, F, G, H]) Close() {
 }
 
 func (q *Query8[A, B, C, D, E, F, G, H]) nextTableOrArchetype() bool {
+	if q.advanceTable() {
+		return true
+	}
+	q.Close()
+	return false
+}
+
+// advanceTable leaves the lock with the caller even after exhaustion.
+func (q *Query8[A, B, C, D, E, F, G, H]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -1485,7 +1841,6 @@ func (q *Query8[A, B, C, D, E, F, G, H]) nextArchetype() bool {
 			return true
 		}
 	}
-	q.Close()
 	return false
 }
 
@@ -1499,9 +1854,6 @@ func (q *Query8[A, B, C, D, E, F, G, H]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
-	}
-	if q.cache != nil {
-		q.Close()
 	}
 	return false
 }
@@ -1527,4 +1879,52 @@ func (q *Query8[A, B, C, D, E, F, G, H]) setTable(index int32, table *table) {
 	q.columnPtrH = q.columnH.pointer
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
+}
+
+// Range8 is a private row cursor valid only during a [Filter8.Ranges] callback.
+// Use Next before reading Entity or Get.
+type Range8[A any, B any, C any, D any, E any, F any, G any, H any] struct {
+	rangeRows
+	colA []A
+	colB []B
+	colC []C
+	colD []D
+	colE []E
+	colF []F
+	colG []G
+	colH []H
+}
+
+// Get returns the current components. Do not retain pointers beyond the callback.
+func (r *Range8[A, B, C, D, E, F, G, H]) Get() (*A, *B, *C, *D, *E, *F, *G, *H) {
+	return &r.colA[r.row], &r.colB[r.row], &r.colC[r.row], &r.colD[r.row], &r.colE[r.row], &r.colF[r.row], &r.colG[r.row], &r.colH[r.row]
+}
+
+// Ranges visits contiguous, disjoint partitions of at most size rows each.
+// It holds one query lock until dispatch returns. See [RangeDispatch] for
+// scheduling, panic and ownership requirements. Returning early from visit
+// skips only the rest of that partition. Size must be positive.
+func (f *Filter8[A, B, C, D, E, F, G, H]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range8[A, B, C, D, E, F, G, H]), rel ...Relation) {
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, func() *table {
+		if q.advanceTable() {
+			return q.table
+		}
+		return nil
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range8[A, B, C, D, E, F, G, H]{
+			rangeRows: span.rows(),
+			colA:      rangeColumn[A](span, f.components[0]),
+			colB:      rangeColumn[B](span, f.components[1]),
+			colC:      rangeColumn[C](span, f.components[2]),
+			colD:      rangeColumn[D](span, f.components[3]),
+			colE:      rangeColumn[E](span, f.components[4]),
+			colF:      rangeColumn[F](span, f.components[5]),
+			colG:      rangeColumn[G](span, f.components[6]),
+			colH:      rangeColumn[H](span, f.components[7]),
+		})
+	})
 }
