@@ -80,6 +80,9 @@ func main() {
   including shared data behind slices and pointers. Join workers before changing
   structure or filter registration. `World.IsLocked` provides no synchronization
   for component data.
+- For overlapping reads use initialized `Map1.Get` or `Map2.Get` on live handles.
+  Publish after setup, freeze storage and all reachable data, and join before
+  mutation. Keep returned pointers local and tracker access outside the phase.
 
 ## Audit an existing project
 

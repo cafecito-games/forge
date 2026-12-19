@@ -144,3 +144,19 @@ is available that demonstrates the approach.
 It is the user's responsibility to avoid access to the same entities from parallel queries,
 which could cause data races and performance degradation due to [false sharing](https://en.wikipedia.org/wiki/False_sharing).
 For the two use cases given above, this is guaranteed because the parallel queries affect different [archetypes](../architecture) or relation sub-tables, respectively.
+## Shared indexed reads
+
+When several observers see the same entity, split the observers among workers.
+The checked `Map1.Get` and `Map2.Get` methods can share a preconfigured map
+and the same live handle. A missing component yields nil. Dead handles panic.
+
+Finish registration, map construction and lazy initialization first. Synchronize
+publication (for example, start the goroutines after setup). Freeze the world,
+including registration, storage, all component values and reachable data such
+as shared backing arrays and nested maps. Keep trackers outside this phase.
+The lookups read the generation and column pointers without acquiring a lock.
+A structural lock alone cannot synchronize component access.
+
+Treat pointers as read-only within the phase. Write private output and join all
+readers even on panic before changing the world. Do not extend this guarantee
+to unchecked lookups or other methods. See `examples/multicore`.

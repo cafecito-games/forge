@@ -149,6 +149,11 @@ func (m *Map1[A]) Borrow(e Entity) Borrow[A] {
 //
 // Return nil for components the entity is missing.
 //
+// Concurrent Get calls may share this initialized map and live entities.
+// Publish after setup, freeze registration, storage and all reachable data
+// (including slice and map contents), and join readers before mutation.
+// Treat pointers as read-only within that phase. Get takes no lock.
+//
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map1[A]) Get(entity Entity) *A {
 	return get[A](m.storageA, m.world.storage.liveIndex(entity, "can't get components of a dead entity"))
@@ -456,6 +461,11 @@ func (m *Map2[A, B]) NewBatchFn(count int, fn func(Entity, *A, *B), rel ...Relat
 // Get returns the mapped components for the given entity.
 //
 // Return nil for components the entity is missing.
+//
+// Concurrent Get calls may share this initialized map and live entities.
+// Publish after setup, freeze registration, storage and all reachable data
+// (including slice and map contents), and join readers before mutation.
+// Treat pointers as read-only within that phase. Get takes no lock.
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map2[A, B]) Get(entity Entity) (*A, *B) {

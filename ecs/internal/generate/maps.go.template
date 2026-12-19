@@ -183,6 +183,13 @@ func (m *Map1[A]) Borrow(e Entity) Borrow[A] {
 // Get returns the mapped components for the given entity.
 //
 // Return nil for components the entity is missing.
+{{- if le . 2 }}
+//
+// Concurrent Get calls may share this initialized map and live entities.
+// Publish after setup, freeze registration, storage and all reachable data
+// (including slice and map contents), and join readers before mutation.
+// Treat pointers as read-only within that phase. Get takes no lock.
+{{- end}}
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map{{.}}{{$genericsShort}}) Get(entity Entity) {{$returnTypes}} {

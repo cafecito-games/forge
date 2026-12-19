@@ -37,3 +37,4 @@ Due to its relatively heavy dependencies, it is a separate module and must be ru
 cd examples/ebitengine
 go run .
 ```
+- [multicore](./multicore/main.go) shows overlapping observer reads and bounded dispatch.
