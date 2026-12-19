@@ -61,6 +61,7 @@ type Query{{.}}{{$generics}} struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query{{.}}{{$genericsShort}}) GetRelation(index int) Entity {
+ q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 {{- end}}
@@ -76,6 +77,7 @@ func (q *Query{{.}}{{$genericsShort}}) GetRelation(index int) Entity {
 // See [Query2.Count] for an example.
 {{- end}}
 func (q *Query{{.}}{{$genericsShort}}) Count() int {
+ q.cursor.checkQueryNext()
 	if q.cache == nil {
 		{{if . -}}
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
@@ -103,6 +105,7 @@ func (q *Query{{.}}{{$genericsShort}}) Count() int {
 // See [Query2.EntityAt] for an example.
 {{- end}}
 func (q *Query{{.}}{{$genericsShort}}) EntityAt(index int) Entity {
+ q.cursor.checkQueryNext()
 	if q.cache == nil {
 		{{if . -}}
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))

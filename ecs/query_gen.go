@@ -40,6 +40,7 @@ type Query0 struct {
 //
 // See [Query2.Count] for an example.
 func (q *Query0) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		if q.hasRareComp {
 			return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
@@ -61,6 +62,7 @@ func (q *Query0) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query0) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		if q.hasRareComp {
 			return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
@@ -183,6 +185,7 @@ type Query1[A any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query1[A]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -195,6 +198,7 @@ func (q *Query1[A]) GetRelation(index int) Entity {
 //
 // See [Query2.Count] for an example.
 func (q *Query1[A]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -213,6 +217,7 @@ func (q *Query1[A]) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query1[A]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
@@ -334,6 +339,7 @@ type Query2[A any, B any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query2[A, B]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -344,6 +350,7 @@ func (q *Query2[A, B]) GetRelation(index int) Entity {
 //
 // Does not iterate or close the query.
 func (q *Query2[A, B]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -360,6 +367,7 @@ func (q *Query2[A, B]) Count() int {
 //
 // Panics if the index is out of range, as indicated by [Query2.Count].
 func (q *Query2[A, B]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
@@ -492,6 +500,7 @@ type Query3[A any, B any, C any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query3[A, B, C]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -504,6 +513,7 @@ func (q *Query3[A, B, C]) GetRelation(index int) Entity {
 //
 // See [Query2.Count] for an example.
 func (q *Query3[A, B, C]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -522,6 +532,7 @@ func (q *Query3[A, B, C]) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query3[A, B, C]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
@@ -663,6 +674,7 @@ type Query4[A any, B any, C any, D any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query4[A, B, C, D]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -675,6 +687,7 @@ func (q *Query4[A, B, C, D]) GetRelation(index int) Entity {
 //
 // See [Query2.Count] for an example.
 func (q *Query4[A, B, C, D]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -693,6 +706,7 @@ func (q *Query4[A, B, C, D]) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query4[A, B, C, D]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
@@ -843,6 +857,7 @@ type Query5[A any, B any, C any, D any, E any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query5[A, B, C, D, E]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -855,6 +870,7 @@ func (q *Query5[A, B, C, D, E]) GetRelation(index int) Entity {
 //
 // See [Query2.Count] for an example.
 func (q *Query5[A, B, C, D, E]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -873,6 +889,7 @@ func (q *Query5[A, B, C, D, E]) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query5[A, B, C, D, E]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
@@ -1032,6 +1049,7 @@ type Query6[A any, B any, C any, D any, E any, F any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query6[A, B, C, D, E, F]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -1044,6 +1062,7 @@ func (q *Query6[A, B, C, D, E, F]) GetRelation(index int) Entity {
 //
 // See [Query2.Count] for an example.
 func (q *Query6[A, B, C, D, E, F]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -1062,6 +1081,7 @@ func (q *Query6[A, B, C, D, E, F]) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query6[A, B, C, D, E, F]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
@@ -1230,6 +1250,7 @@ type Query7[A any, B any, C any, D any, E any, F any, G any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query7[A, B, C, D, E, F, G]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -1242,6 +1263,7 @@ func (q *Query7[A, B, C, D, E, F, G]) GetRelation(index int) Entity {
 //
 // See [Query2.Count] for an example.
 func (q *Query7[A, B, C, D, E, F, G]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -1260,6 +1282,7 @@ func (q *Query7[A, B, C, D, E, F, G]) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query7[A, B, C, D, E, F, G]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
@@ -1437,6 +1460,7 @@ type Query8[A any, B any, C any, D any, E any, F any, G any, H any] struct {
 // Can be used for the current entity in entity-based iteration,
 // as well as for the entire current table in table-based iteration.
 func (q *Query8[A, B, C, D, E, F, G, H]) GetRelation(index int) Entity {
+	q.cursor.checkQueryGet()
 	return q.components[index].columns[q.table.id].target
 }
 
@@ -1449,6 +1473,7 @@ func (q *Query8[A, B, C, D, E, F, G, H]) GetRelation(index int) Entity {
 //
 // See [Query2.Count] for an example.
 func (q *Query8[A, B, C, D, E, F, G, H]) Count() int {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
 	}
@@ -1467,6 +1492,7 @@ func (q *Query8[A, B, C, D, E, F, G, H]) Count() int {
 //
 // See [Query2.EntityAt] for an example.
 func (q *Query8[A, B, C, D, E, F, G, H]) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}

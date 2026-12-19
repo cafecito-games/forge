@@ -15,16 +15,19 @@ type UnsafeQuery struct {
 
 // Has returns whether the current entity has the given component.
 func (q *UnsafeQuery) Has(comp ID) bool {
+	q.cursor.checkQueryGet()
 	return q.table.Has(comp)
 }
 
 // GetRelation returns the entity relation target of the component at the given index.
 func (q *UnsafeQuery) GetRelation(comp ID) Entity {
+	q.cursor.checkQueryGet()
 	return q.table.GetRelation(comp)
 }
 
 // Count returns the number of entities matching this query.
 func (q *UnsafeQuery) Count() int {
+	q.cursor.checkQueryNext()
 	return countQuery(&q.world.storage, &q.filter, q.relations, q.world.storage.allArchetypes)
 }
 
@@ -38,11 +41,13 @@ func (q *UnsafeQuery) Count() int {
 //
 // Panics if the index is out of range, as indicated by [Query.Count].
 func (q *UnsafeQuery) EntityAt(index int) Entity {
+	q.cursor.checkQueryNext()
 	return entityAt(&q.world.storage, &q.filter, q.relations, q.world.storage.allArchetypes, uint32(index))
 }
 
 // IDs returns the IDs of all component of the current [Entity]n.
 func (q *UnsafeQuery) IDs() IDs {
+	q.cursor.checkQueryGet()
 	return newIDs(q.table.ids)
 }
 

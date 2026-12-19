@@ -63,7 +63,7 @@ func (m *lock) UnlockSafe(l uint8) {
 
 // IsLocked returns whether the world is locked by any queries.
 func (m *lock) IsLocked() bool {
-	return m.locks != 0
+	return atomic.LoadUint64(&m.locks) != 0
 }
 
 // Reset the locks.

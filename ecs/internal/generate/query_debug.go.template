@@ -36,6 +36,7 @@ func (q *Query{{.}}{{$genericsShort}}) Next() bool {
 //
 // For alternative iteration over entities, use [Query{{.}}.Next].
 func (q *Query{{.}}{{$genericsShort}}) NextTable() bool {
+ q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 

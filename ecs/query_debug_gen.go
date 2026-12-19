@@ -23,6 +23,7 @@ func (q *Query0) Next() bool {
 //
 // For alternative iteration over entities, use [Query0.Next].
 func (q *Query0) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -59,6 +60,7 @@ func (q *Query1[A]) Next() bool {
 //
 // For alternative iteration over entities, use [Query1.Next].
 func (q *Query1[A]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -112,6 +114,7 @@ func (q *Query2[A, B]) Next() bool {
 //
 // For alternative iteration over entities, use [Query2.Next].
 func (q *Query2[A, B]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -167,6 +170,7 @@ func (q *Query3[A, B, C]) Next() bool {
 //
 // For alternative iteration over entities, use [Query3.Next].
 func (q *Query3[A, B, C]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -224,6 +228,7 @@ func (q *Query4[A, B, C, D]) Next() bool {
 //
 // For alternative iteration over entities, use [Query4.Next].
 func (q *Query4[A, B, C, D]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -283,6 +288,7 @@ func (q *Query5[A, B, C, D, E]) Next() bool {
 //
 // For alternative iteration over entities, use [Query5.Next].
 func (q *Query5[A, B, C, D, E]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -344,6 +350,7 @@ func (q *Query6[A, B, C, D, E, F]) Next() bool {
 //
 // For alternative iteration over entities, use [Query6.Next].
 func (q *Query6[A, B, C, D, E, F]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -407,6 +414,7 @@ func (q *Query7[A, B, C, D, E, F, G]) Next() bool {
 //
 // For alternative iteration over entities, use [Query7.Next].
 func (q *Query7[A, B, C, D, E, F, G]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
@@ -472,6 +480,7 @@ func (q *Query8[A, B, C, D, E, F, G, H]) Next() bool {
 //
 // For alternative iteration over entities, use [Query8.Next].
 func (q *Query8[A, B, C, D, E, F, G, H]) NextTable() bool {
+	q.cursor.checkQueryNext()
 	return q.nextTableOrArchetype()
 }
 
