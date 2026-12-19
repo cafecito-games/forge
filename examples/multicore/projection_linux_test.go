@@ -117,7 +117,16 @@ func (s *simulation) scan(i, k int, reuse bool) {
 }
 func (s *simulation) project() {
 	n, p := len(s.views), s.workers
-	work := n * len(s.views[0])
+	work := 0
+	for _, v := range s.views {
+		work += len(v)
+	}
+	if s.adaptive && work <= 2*len(s.ids) {
+		for i := range n {
+			s.scan(i, 0, false)
+		}
+		return
+	}
 	reuse := false
 	switch s.mode {
 	case "ranges":
@@ -138,12 +147,12 @@ func (s *simulation) project() {
 			}
 		})
 		return
-	case "eager":
+	case "eager", "adaptive", "share", "combo":
 		for j, e := range s.ids {
 			s.values[j] = pack(s.m.all.Get(e)).public()
 		}
 		reuse = true
-	case "demand", "adaptive", "swap", "combo":
+	case "demand", "lazy":
 		if s.mode == "demand" || work > 2*len(s.ids) {
 			s.demand()
 			reuse = true

@@ -65,3 +65,17 @@ At this revision 4096 polls before parking vs ordinary participating
 team, locked 1024: residual join 6.98 vs 6.85, CPU 453 vs 441,
 p99 691 vs 533. Unlocked 1.92 vs 1.10, CPU 534 vs 624, p99 995 vs
 925. No consistent reason to spin.
+
+## Completing E
+
+At the cutoff and exchange commit, P4 200 crowd indexed / parallel
+movement p99 2121 / 2476 µs. Re-ranking every tick pushed movement to
+951 mean vs 447 direct and 114 static. Reject generalizing static ranks.
+Exchanging instead of copying alone cut publication plus delivery mean
+148 → 3 but p99 rose to 2431. With eager reuse and a light cutoff,
+exchange took p99 1483 vs 1678 copy, demand plus exchange 1351.
+Burst p99 indexed 2811, eager adaptive exchange 1045, demand exchange
+1231. P1 crowd eager exchange 931 vs P4 1483 suggests testing a serial
+owner even in a multi-processor process. The initial cross-partition
+oracle incorrectly indexed the first partition. Fixed it to compare
+all actors by stable ID, including independently permuted rows.

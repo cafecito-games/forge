@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"runtime"
 	"slices"
@@ -38,7 +39,10 @@ func (c *choices) claim(p *pipeline) {
 }
 
 type simulation struct {
-	grid *grid
+	grid                        *grid
+	rows                        *ecs.Filter1[follower]
+	exchange, adaptive, preRank bool
+	partition                   int
 	projection
 	w               *ecs.World
 	m               bindings
@@ -64,7 +68,14 @@ func newSim(n int, layout, mode string) *simulation {
 	size := min(n*120, 12000)
 	workers := runtime.GOMAXPROCS(0)
 	s := &simulation{w: w, m: bind(w), p: pipelineIn(w), ids: make([]ecs.Entity, size), views: make([][]int, n), slots: make([][]int, n), baseline: make([][]int, n), replica: make([]int, size), mode: mode, layout: layout, workers: workers, d: make(dispatcher, workers-1).dispatch}
-	if mode == "rank" {
+	s.rows = ecs.NewFilter1[follower](w)
+	s.exchange = mode == "swap" || mode == "share" || mode == "combo" || mode == "lazy"
+	s.adaptive = mode == "adaptive" || mode == "share" || mode == "combo" || mode == "lazy"
+	s.preRank = mode == "rank" || mode == "combo" || mode == "rebuild"
+	if mode == "workers" {
+		s.partition = 1024
+	}
+	if s.preRank {
 		s.ranked.build(s.p)
 	}
 	for i := range s.ids {
@@ -97,7 +108,7 @@ func (s *simulation) inputs() {
 		if s.mode == "memo" {
 			s.versions[i]++
 		}
-		if s.mode == "demand" || s.mode == "adaptive" || s.mode == "swap" || s.mode == "combo" {
+		if s.mode == "demand" || s.mode == "lazy" {
 			s.keys[i] = ecs.Entity{}
 		}
 		s.tracker.Mark(e)
@@ -105,9 +116,20 @@ func (s *simulation) inputs() {
 }
 func (s *simulation) move() {
 	p := s.p
-	p.collect(0, nil)
+	// Each follower owns its timer. No gameplay decisions in this pass.
+	q := s.rows.Query()
+	for q.Next() {
+		f := q.Get()
+		if f.Timer > 0 {
+			f.Timer--
+		}
+	}
+	p.collect(s.partition, s.d)
 	p.sort(p.parts)
-	if s.mode == "rank" {
+	if s.mode == "rebuild" {
+		s.ranked.build(p)
+	}
+	if s.preRank {
 		s.ranked.claim(p)
 	} else {
 		p.claim()
@@ -180,7 +202,12 @@ func (s *simulation) step() {
 	e := time.Now()
 	for i, v := range s.slots {
 		if i != 0 || s.tick%4 == 0 {
-			s.baseline[i] = append(s.baseline[i][:0], v...)
+			if s.exchange {
+				// The consumer has released its previous snapshot at this point.
+				s.baseline[i], s.slots[i] = v, s.baseline[i]
+			} else {
+				s.baseline[i] = append(s.baseline[i][:0], v...)
+			}
 		}
 	}
 	s.deliver()
@@ -188,13 +215,20 @@ func (s *simulation) step() {
 }
 func (s *simulation) verify() {
 	for i, v := range s.views {
+		out := s.slots[i]
+		if s.exchange && (i != 0 || s.tick%4 == 0) {
+			out = s.baseline[i]
+		}
+		if len(out) != len(v) {
+			panic("missing entries")
+		}
 		for k, j := range v {
 			e := s.ids[j]
-			if s.slots[i][k] != pack(s.m.a.Get(e), s.m.b.Get(e), s.m.c.Get(e)).public()^i {
+			if out[k] != pack(s.m.a.Get(e), s.m.b.Get(e), s.m.c.Get(e)).public()^i {
 				panic("privacy or value")
 			}
 		}
-		if (i != 0 || s.tick%4 == 0) && !slices.Equal(s.slots[i], s.baseline[i]) {
+		if (i != 0 || s.tick%4 == 0) && !slices.Equal(out, s.baseline[i]) {
 			panic("baseline")
 		}
 	}
@@ -211,40 +245,57 @@ func TestMixed(t *testing.T) {
 		t.Skip()
 	}
 	for _, layout := range []string{"crowd", "far", "burst"} {
-		for _, mode := range []string{"original", "indexed", "rank", "demand", "pool", "memo", "eager"} {
+		for _, mode := range []string{"original", "indexed", "serial", "workers", "rank", "rebuild", "demand", "eager", "swap", "adaptive", "share", "lazy", "combo"} {
 			name := fmt.Sprintf("mixed/%s/%s", layout, mode)
 			runSim(t, name, 200, layout, mode, false)
 		}
 	}
 }
 func TestEquivalent(t *testing.T) {
-	a, b := newSim(50, "burst", "indexed"), newSim(50, "burst", "rank")
-	for range 20 {
-		a.step()
-		b.step()
-		a.verify()
-		b.verify()
-		if !slices.Equal(a.events, b.events) || !slices.Equal(a.replica, b.replica) {
-			t.Fatal("events or tracker")
+	for seed, mode := range []string{"combo", "share", "lazy", "workers", "rank", "swap", "adaptive"} {
+		a, b := newSim(50, "burst", "indexed"), newSim(50, "burst", mode)
+		rng := rand.New(rand.NewPCG(uint64(seed+1), 20))
+		// Permute row contents independently of stable identity.
+		order := rng.Perm(population)
+		q := b.p.filter.Query()
+		for q.Next() {
+			f, g := q.Get()
+			i := order[0]
+			order = order[1:]
+			*f, *g = initialActor(i)
 		}
-		for i, v := range a.baseline {
-			if !slices.Equal(v, b.baseline[i]) {
-				t.Fatal("observer")
+		if mode == "workers" {
+			b.partition = 128
+		}
+
+		for range 20 {
+			a.step()
+			b.step()
+			a.verify()
+			b.verify()
+			if !slices.Equal(a.events, b.events) || !slices.Equal(a.replica, b.replica) {
+				t.Fatal("events or tracker")
 			}
-		}
-		for i, k := range a.p.parts[0] {
-			if *a.p.actors.Get(k.actor) != *b.p.actors.Get(b.p.parts[0][i].actor) {
+			for i, v := range a.baseline {
+				if !slices.Equal(v, b.baseline[i]) {
+					t.Fatal("observer")
+				}
+			}
+			if !slices.Equal(a.state(), b.state()) {
 				t.Fatal("decision")
 			}
+
 		}
-	}
-	if b.rebuilds != 2 {
-		t.Fatal("overflow")
+		a.close()
+		b.close()
+		if b.rebuilds != 2 {
+			t.Fatal("overflow")
+		}
 	}
 }
 
 func TestProjectionOracle(t *testing.T) {
-	for _, mode := range projectionModes {
+	for _, mode := range append(projectionModes, "share", "lazy", "combo") {
 		s := newSim(50, "crowd", mode)
 		s.isolate = true
 		if mode == "memo" {
@@ -264,7 +315,22 @@ func TestGridTick(t *testing.T) {
 	if os.Getenv("MC_TICKS") == "" {
 		t.Skip()
 	}
-	for _, mode := range []string{"bins", "flat", "edit", "eager"} {
+	for _, mode := range []string{"bins", "flat", "edit", "eager", "share", "combo"} {
 		runSim(t, "mixed/grid/"+mode, 200, "grid", mode, false)
 	}
+}
+
+func (s *simulation) state() []follower {
+	state := make([]follower, population+1)
+	q := s.rows.Query()
+	for q.Next() {
+		f := q.Get()
+		state[f.NetworkID] = *f
+	}
+	for _, cell := range s.p.cells {
+		if cell.reserved {
+			panic("reservation leaked")
+		}
+	}
+	return state
 }

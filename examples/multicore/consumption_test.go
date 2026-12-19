@@ -53,12 +53,17 @@ func pipelineIn(w *ecs.World) *pipeline {
 		p.cells[i].cost = (i*37 + i/13) % 97
 	}
 	for i := range population {
-		// One dense cluster and seven smaller groups.
-		enabled := i < 1000 || (i >= 2048 && (i-2048)/1500 < 7 && (i-2048)%1500 < 80)
-		id := i*7919%population + 1
-		m.NewEntity(&follower{NetworkID: id, Active: enabled}, &goal{(id % 64) * 1024})
+		f, g := initialActor(i)
+		m.NewEntity(&f, &g)
 	}
 	return p
+}
+func initialActor(i int) (follower, goal) {
+	// One dense cluster and seven smaller groups.
+	enabled := i < 1000 || (i >= 2048 && (i-2048)/1500 < 7 && (i-2048)%1500 < 80)
+	id := i*7919%population + 1
+	return follower{NetworkID: id, Active: enabled}, goal{(id % 64) * 1024}
+
 }
 
 func (p *pipeline) collect(size int, dispatch ecs.RangeDispatch) {
