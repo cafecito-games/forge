@@ -63,6 +63,13 @@ func NewMap{{.}}{{$generics}}(world *World) *Map{{.}}{{$genericsShort}} {
 	}
 }
 
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map{{.}}{{$genericsShort}}) Reserve(total int) {
+	m.world.reserve(m.ids, total)
+}
+
 // NewEntity creates a new entity with the mapped components.
 //
 // For each mapped component that is a relationships (see [RelationMarker]),

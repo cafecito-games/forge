@@ -51,7 +51,7 @@ func (b *LayoutBuilder) Build() *Layout {
 	s.world.checkLocked()
 	if !s.built {
 		storage := &s.world.storage
-		t, _ := storage.findOrCreateTableAdd(&storage.tables[0], s.ids, nil, &bitMask{}, 0)
+		t, _ := storage.findOrCreateTableAdd(&storage.tables[0], s.ids, nil, &bitMask{}, 0, 0)
 		s.table = t.id
 		s.built = true
 	}

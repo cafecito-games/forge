@@ -90,3 +90,17 @@ Borrow panics for a dead entity. For a missing component, Get returns nil.
 In regular builds Get returns the original pointer. Saving that pointer also
 bypasses all later checks in debug builds. Re-borrow after structural work and
 keep using normal synchronization for concurrent access.
+
+## Reserving an exact component set
+
+Call `creatures.Reserve(10_000)` on a mapper or layout before loading a known
+population. The total includes existing rows. Component order is irrelevant,
+and tables with additional components keep their own capacities. No entities
+are created. The global entity index can still grow independently.
+
+Reserve while unlocked. A smaller or repeated request leaves pointers valid.
+Growth invalidates existing pointers and checked borrows in that table.
+Reset retains the allocation and Shrink can reclaim it. Negative counts,
+relation components and counts beyond the table growth limit (2³¹ rows or
+a total table size above the platform maximum int) panic. These checks do not
+guarantee available memory. A large allocation can exhaust the process.

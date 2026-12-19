@@ -160,8 +160,8 @@ func (s *storage) findOrCreateTable(oldTable *table, add []ID, remove []ID, rela
 	return table, arch, relationRemoved
 }
 
-// findOrCreateTable finds or creates the table resulting from a given table and component additions.
-func (s *storage) findOrCreateTableAdd(oldTable *table, add []ID, relations []relationID, outMask *bitMask, archetypeID archetypeID) (*table, *archetype) {
+// findOrCreateTableAdd resolves component additions. minCapacity applies only to new non-relation tables.
+func (s *storage) findOrCreateTableAdd(oldTable *table, add []ID, relations []relationID, outMask *bitMask, archetypeID archetypeID, minCapacity int) (*table, *archetype) {
 	startNode := s.archetypes[oldTable.archetype].node
 
 	var arch *archetype
@@ -194,7 +194,7 @@ func (s *storage) findOrCreateTableAdd(oldTable *table, add []ID, relations []re
 			copy(tableRelations, allRelations)
 			table = s.createTable(arch, tableRelations)
 		} else {
-			table = s.createTable(arch, allRelations)
+			table = s.createTableWithCapacity(arch, allRelations, minCapacity)
 		}
 	}
 	if shouldRelease {
@@ -449,6 +449,12 @@ func (s *storage) createArchetype(node *node) *archetype {
 // createTable creates a new table in the given archetype, for the given relations.
 // May recycle a free table.
 func (s *storage) createTable(archetype *archetype, relations []relationID) *table {
+	return s.createTableWithCapacity(archetype, relations, 0)
+}
+
+// createTableWithCapacity applies the reservation at first allocation.
+// Relation tables can be recycled and do not support reservations.
+func (s *storage) createTableWithCapacity(archetype *archetype, relations []relationID, minCapacity int) *table {
 	targets := make([]Entity, len(archetype.components))
 
 	if uint8(len(relations)) < archetype.numRelations {
@@ -472,7 +478,7 @@ func (s *storage) createTable(archetype *archetype, relations []relationID) *tab
 		recycled = true
 	} else {
 		newTableID = tableID(len(s.tables))
-		cap := s.config.initialCapacity
+		cap := max(minCapacity, s.config.initialCapacity)
 		if archetype.HasRelations() {
 			cap = s.config.initialCapacityRelations
 		}
