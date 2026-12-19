@@ -48,7 +48,7 @@ func TestChangeTracker(t *testing.T) {
 	tr.Close()
 	expectPanics(t, func() { tr.Cursor() })
 	w.Reset()
-	expectEqual(t, 0, len(w.trackers))
+	expectEqual(t, (*changeIndex)(nil), w.storage.observers.changes)
 }
 
 func TestChangeTrackerReaders(t *testing.T) {
@@ -110,6 +110,18 @@ func TestChangeTrackerReaders(t *testing.T) {
 			}
 			changes, next, ok := tr.Since(readers[r], nil)
 			retry, again, complete := tr.Since(readers[r], nil)
+			unique, pos, full := tr.SinceUnique(readers[r], nil)
+			seen := map[Entity]bool{}
+			var expected []Change
+			for _, c := range changes {
+				if !seen[c.Entity] {
+					seen[c.Entity] = true
+					expected = append(expected, c)
+				}
+			}
+			if !stdslices.Equal(unique, expected) || next != pos || ok != full {
+				t.Fatalf("unique reader %d at step %d", r, i)
+			}
 			if !stdslices.Equal(changes, retry) || next != again || ok != complete {
 				t.Fatal("retry changed")
 			}

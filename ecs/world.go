@@ -9,7 +9,6 @@ import (
 
 // World is the central type holding entity and component data, as well as resources.
 type World struct {
-	trackers  map[*changeLog]struct{}
 	stats     *stats.World // World statistics, for re-use
 	resources Resources    // Registered resources
 	storage   storage      // The world's storage
@@ -249,9 +248,7 @@ func (w *World) Reset() {
 
 	w.storage.Reset()
 	w.resources.reset()
-	for tracker := range w.trackers {
-		tracker.reset(w)
-	}
+	w.storage.observers.resetTrackers(w)
 }
 
 // Stats reports statistics for inspecting the World.

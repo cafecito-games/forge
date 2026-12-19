@@ -4,14 +4,19 @@
 
 ### Added
 
+- Read each changed entity once per interval with ChangeTracker.SinceUnique.
 - Reserve the world entity index independently of table sizes with World.ReserveEntities.
 - Initialize batches with Layout.NewBatchFn and discard the whole batch if initialization panics.
 
 ### Changed
 
+- World.Stats now excludes internal component tracker subscriptions from the observer count. Relation target observers still count.
+
 ### Fixed
 
 ### Performance
+
+- Dispatch component events directly to matching change trackers in worlds tracking many types.
 
 ### Breaking Changes
 

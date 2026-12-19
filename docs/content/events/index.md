@@ -182,3 +182,19 @@ Serialize writes and reads, and create or close trackers outside observers and q
 
 Keep visibility and ownership in your application. Newly visible entities need a snapshot
 even when unchanged. For dense changes, scanning a query can cost less than tracking.
+
+### Reading each changed entity once
+
+If several systems mark the same entities before replication, use
+`changes, next, complete := positions.SinceUnique(network, scratch[:0])`.
+For each full entity handle it appends one change in first-event order, with
+membership evaluated when you read. An old generation and a new occupant of
+the same ID stay separate. A retry or a second reader can still use Since
+to retrieve all events. Prefix entries already in scratch are left alone.
+
+Every event still consumes ring space. SinceUnique reuses up to one additional
+entity slot per ring entry plus a map for colliding IDs. Serialize calls on
+the same tracker. Prefer Since for mostly distinct changes or cheap consumers.
+
+Forge indexes component change logs by type. These internal subscriptions
+do not count toward Stats().Observers. Relation targets still use an observer.

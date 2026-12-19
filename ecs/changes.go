@@ -1,5 +1,7 @@
 package ecs
 
+import "math/bits"
+
 // ChangeKind describes how to update a consumer's baseline.
 type ChangeKind uint8
 
@@ -31,9 +33,11 @@ type ChangeTracker[T any] struct {
 }
 
 type changeLog struct {
-	cursor    ChangeCursor
-	ring      []Entity
-	observers []*Observer
+	cursor     ChangeCursor
+	ring       []Entity
+	seen       []Entity
+	collisions map[Entity]struct{}
+	observers  []*Observer
 }
 
 func (l *changeLog) record(e Entity) {
@@ -59,17 +63,11 @@ func NewChangeTracker[T any](world *World, capacity int) *ChangeTracker[T] {
 	}
 	m := NewMap[T](world)
 	l := &changeLog{ring: make([]Entity, capacity)}
-	for _, event := range []EventType{OnCreateEntity, OnRemoveEntity, OnAddComponents, OnRemoveComponents, OnSetComponents} {
-		l.observers = append(l.observers, Observe(event).For(C[T]()).Do(l.record))
-	}
 	if world.storage.registry.IsRelation[m.id.id] {
 		l.observers = append(l.observers, Observe(OnAddRelations).For(C[T]()).Do(l.record))
 	}
 	l.reset(world)
-	if world.trackers == nil {
-		world.trackers = make(map[*changeLog]struct{})
-	}
-	world.trackers[l] = struct{}{}
+	world.storage.observers.addTracker(m.id, l)
 	return &ChangeTracker[T]{mapper: m, log: l}
 }
 
@@ -77,11 +75,14 @@ func NewChangeTracker[T any](world *World, capacity int) *ChangeTracker[T] {
 // Call outside queries and observer callbacks.
 func (t *ChangeTracker[T]) Close() {
 	w := t.mapper.world
+	if t.log.ring == nil {
+		return
+	}
 	w.checkLocked()
 	for _, obs := range t.log.observers {
 		obs.Unregister(w)
 	}
-	delete(w.trackers, t.log)
+	w.storage.observers.removeTracker(t.mapper.id, t.log)
 	*t.log = changeLog{}
 }
 
@@ -120,13 +121,52 @@ func (t *ChangeTracker[T]) Edit(e Entity, fn func(*T)) {
 // On overflow, reset or a foreign cursor, it returns dst unchanged and false.
 // Rebuild the baseline before adopting the returned cursor in that case.
 func (t *ChangeTracker[T]) Since(from ChangeCursor, dst []Change) ([]Change, ChangeCursor, bool) {
+	return t.since(from, dst, false)
+}
+
+// SinceUnique is like Since, but appends each full entity handle only once,
+// in first-event order. It reports membership at read time. Repeated events
+// still consume history. It reuses a set bounded by the ring capacity, so
+// serialize calls on the same tracker. The prefix already in dst is ignored.
+func (t *ChangeTracker[T]) SinceUnique(from ChangeCursor, dst []Change) ([]Change, ChangeCursor, bool) {
+	return t.since(from, dst, true)
+}
+
+func (t *ChangeTracker[T]) since(from ChangeCursor, dst []Change, unique bool) ([]Change, ChangeCursor, bool) {
 	end := t.Cursor()
 	size := uint64(len(t.log.ring))
 	if from.epoch != end.epoch || end.next-from.next > size {
 		return dst, end, false
 	}
+	var seen []Entity
+	if n := int(end.next - from.next); unique && n > 1 {
+		if cap(t.log.seen) < n {
+			t.log.seen = make([]Entity, min(len(t.log.ring), max(n, 2*cap(t.log.seen))))
+		}
+		seen = t.log.seen[:n]
+		clear(seen)
+		if len(t.log.collisions) > 4*n {
+			t.log.collisions = nil
+		} else {
+			clear(t.log.collisions)
+		}
+	}
 	for i := from.next; i != end.next; i++ {
 		e := t.log.ring[i%size]
+		if seen != nil {
+			// Fibonacci hashing spreads regularly spaced IDs across the
+			// interval. The high product maps the hash into [0, len(seen)).
+			index, _ := bits.Mul64(uint64(e.id)*0x9e3779b97f4a7c15, uint64(len(seen)))
+			slot := &seen[index]
+			if *slot == e {
+				continue
+			}
+			if slot.IsZero() {
+				*slot = e
+			} else if !t.log.firstCollision(e) {
+				continue
+			}
+		}
 		kind := ChangeRefresh
 		if !t.mapper.world.Alive(e) || !t.mapper.HasUnchecked(e) {
 			kind = ChangeRemove
@@ -134,4 +174,16 @@ func (t *ChangeTracker[T]) Since(from ChangeCursor, dst []Change) ([]Change, Cha
 		dst = append(dst, Change{Entity: e, Kind: kind})
 	}
 	return dst, end, true
+}
+
+// Keep colliding IDs and recycled generations distinct without probing.
+func (l *changeLog) firstCollision(e Entity) bool {
+	if l.collisions == nil {
+		l.collisions = make(map[Entity]struct{})
+	}
+	if _, ok := l.collisions[e]; ok {
+		return false
+	}
+	l.collisions[e] = struct{}{}
+	return true
 }
