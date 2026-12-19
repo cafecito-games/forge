@@ -39,6 +39,13 @@ func NewMap1[A any](world *World) *Map1[A] {
 	}
 }
 
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map1[A]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
+}
+
 // NewEntity creates a new entity with the mapped components.
 //
 // For each mapped component that is a relationships (see [RelationMarker]),
@@ -339,6 +346,13 @@ func NewMap2[A any, B any](world *World) *Map2[A, B] {
 		storageA: &world.storage.components[ids[0].id],
 		storageB: &world.storage.components[ids[1].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map2[A, B]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -656,6 +670,13 @@ func NewMap3[A any, B any, C any](world *World) *Map3[A, B, C] {
 		storageB: &world.storage.components[ids[1].id],
 		storageC: &world.storage.components[ids[2].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map3[A, B, C]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -989,6 +1010,13 @@ func NewMap4[A any, B any, C any, D any](world *World) *Map4[A, B, C, D] {
 		storageC: &world.storage.components[ids[2].id],
 		storageD: &world.storage.components[ids[3].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map4[A, B, C, D]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -1338,6 +1366,13 @@ func NewMap5[A any, B any, C any, D any, E any](world *World) *Map5[A, B, C, D, 
 		storageD: &world.storage.components[ids[3].id],
 		storageE: &world.storage.components[ids[4].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map5[A, B, C, D, E]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -1703,6 +1738,13 @@ func NewMap6[A any, B any, C any, D any, E any, F any](world *World) *Map6[A, B,
 		storageE: &world.storage.components[ids[4].id],
 		storageF: &world.storage.components[ids[5].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map6[A, B, C, D, E, F]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -2084,6 +2126,13 @@ func NewMap7[A any, B any, C any, D any, E any, F any, G any](world *World) *Map
 		storageF: &world.storage.components[ids[5].id],
 		storageG: &world.storage.components[ids[6].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map7[A, B, C, D, E, F, G]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -2481,6 +2530,13 @@ func NewMap8[A any, B any, C any, D any, E any, F any, G any, H any](world *Worl
 		storageG: &world.storage.components[ids[6].id],
 		storageH: &world.storage.components[ids[7].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map8[A, B, C, D, E, F, G, H]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -2894,6 +2950,13 @@ func NewMap9[A any, B any, C any, D any, E any, F any, G any, H any, I any](worl
 		storageH: &world.storage.components[ids[7].id],
 		storageI: &world.storage.components[ids[8].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map9[A, B, C, D, E, F, G, H, I]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -3323,6 +3386,13 @@ func NewMap10[A any, B any, C any, D any, E any, F any, G any, H any, I any, J a
 		storageI: &world.storage.components[ids[8].id],
 		storageJ: &world.storage.components[ids[9].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map10[A, B, C, D, E, F, G, H, I, J]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -3768,6 +3838,13 @@ func NewMap11[A any, B any, C any, D any, E any, F any, G any, H any, I any, J a
 		storageJ: &world.storage.components[ids[9].id],
 		storageK: &world.storage.components[ids[10].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map11[A, B, C, D, E, F, G, H, I, J, K]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.
@@ -4229,6 +4306,13 @@ func NewMap12[A any, B any, C any, D any, E any, F any, G any, H any, I any, J a
 		storageK: &world.storage.components[ids[10].id],
 		storageL: &world.storage.components[ids[11].id],
 	}
+}
+
+// Reserve ensures total row capacity for exactly the mapped component set.
+// Growth invalidates pointers into this table. Relations are unsupported.
+// See [Map.Reserve] for limits and reset behavior.
+func (m *Map12[A, B, C, D, E, F, G, H, I, J, K, L]) Reserve(total int) {
+	m.world.reserve(m.ids, total)
 }
 
 // NewEntity creates a new entity with the mapped components.

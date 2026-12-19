@@ -7,6 +7,7 @@
 - Catch stale component references with Map.Borrow and Map1.Borrow in forge_debug builds.
 - Build reusable spawn layouts with typed slots to initialize wide component sets before creation observers run.
 - Track component changes with bounded history, explicit write marks and independent reader cursors.
+- Reserve row capacity for one exact relation-free component set with Map, Map1 through Map12, or Layout.
 
 ### Changed
 

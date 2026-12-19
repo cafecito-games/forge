@@ -18,7 +18,7 @@ func (w *World) newEntity(ids []ID, relations []relationID, archetypeID archetyp
 	w.checkLocked()
 	s := &w.storage
 	mask := bitMask{}
-	newTable, newArch := s.findOrCreateTableAdd(&s.tables[0], ids, relations, &mask, archetypeID)
+	newTable, newArch := s.findOrCreateTableAdd(&s.tables[0], ids, relations, &mask, archetypeID, 0)
 
 	entity := s.entityPool.Get(&s.entities, &s.isTarget)
 	idx := s.tables[newTable.id].Add(entity)
@@ -33,7 +33,7 @@ func (w *World) newEntity(ids []ID, relations []relationID, archetypeID archetyp
 // Returns the table containing the entities, and their start index in the table.
 func (w *World) newEntities(count int, ids []ID, relations []relationID, archetypeID archetypeID) (tableID, int, archetypeID) {
 	mask := bitMask{}
-	newTable, newArch := w.storage.findOrCreateTableAdd(&w.storage.tables[0], ids, relations, &mask, archetypeID)
+	newTable, newArch := w.storage.findOrCreateTableAdd(&w.storage.tables[0], ids, relations, &mask, archetypeID, 0)
 	startIdx := newTable.Len()
 	w.storage.createEntities(newTable, count)
 	w.storage.registerTargets(relations)
@@ -57,7 +57,7 @@ func (w *World) add(entity Entity, add []ID, relations []relationID) (*bitMask, 
 	oldArchetype := &w.storage.archetypes[oldTable.archetype]
 
 	mask := oldArchetype.mask
-	newTable, newArch := w.storage.findOrCreateTableAdd(oldTable, add, relations, &mask, 0)
+	newTable, newArch := w.storage.findOrCreateTableAdd(oldTable, add, relations, &mask, 0, 0)
 	newIndex := newTable.Add(entity)
 
 	// Get the old table and archetype again, as the pointer may have changed.
