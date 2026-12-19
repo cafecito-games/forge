@@ -204,10 +204,23 @@ func TestUnsafeEntityDump(t *testing.T) {
 	expectFalse(t, w2.Alive(e2))
 	expectFalse(t, w2.Alive(e3))
 
-	//expectEqual(t, w.Ids(e1), []ID{})
-
 	query := NewUnsafeFilter(w2).Query()
 	expectEqual(t, query.Count(), 3)
+	query.Close()
+
+	// Loading preserves the free list and the generation of its next entity.
+	expectEqual(t, w.NewEntity(), w2.NewEntity())
+}
+
+func TestUnsafeEntityDumpNoEntities(t *testing.T) {
+	w := NewWorld(1024)
+	w.Unsafe().LoadEntities(&EntityDump{})
+
+	e := w.NewEntity()
+	expectTrue(t, w.Alive(e))
+
+	query := NewUnsafeFilter(w).Query()
+	expectEqual(t, 1, query.Count())
 	query.Close()
 }
 

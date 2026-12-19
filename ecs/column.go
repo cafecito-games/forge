@@ -108,12 +108,10 @@ func (c *column) zeroRangeTrivial(start, length uint32) {
 // Non-trivial: per-element GC-safe zeroing
 func (c *column) zeroRangeNonTrivial(start, length uint32) {
 	base := uintptr(start) * c.itemSize
-	ptr := unsafe.Add(c.pointer, base)
-	for range length {
+	for i := range length {
 		// TODO: keep an eye on this, and possibly revert to (slower) reflect method!
 		// See PR #482.
-		typedmemclr(c.typePtr, ptr)
-		ptr = unsafe.Add(ptr, c.itemSize)
+		typedmemclr(c.typePtr, unsafe.Add(c.pointer, base+uintptr(i)*c.itemSize))
 	}
 }
 

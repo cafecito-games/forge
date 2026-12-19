@@ -86,3 +86,42 @@ func TestFilterCacheRelation(t *testing.T) {
 	expectEqual(t, 0, len(c1.tables.tables))
 	expectEqual(t, 0, len(c2.tables.tables))
 }
+
+func TestCachedQueryTarget(t *testing.T) {
+	w := NewWorld()
+	children := NewMap[ChildOf](w)
+	filter := NewFilter1[ChildOf](w).Register()
+	parent := w.NewEntity()
+	child := children.NewEntity(&ChildOf{}, parent)
+	for range 32 {
+		children.NewEntity(&ChildOf{}, w.NewEntity())
+	}
+	q := filter.Query(Rel[ChildOf](parent))
+	expectEqual(t, 1, q.Count())
+	expectEqual(t, child, q.EntityAt(0))
+	expectTrue(t, q.Next())
+	expectEqual(t, child, q.Entity())
+	expectFalse(t, q.Next())
+
+	all := filter.Query()
+	expectEqual(t, 33, all.Count())
+	all.Close()
+}
+
+func BenchmarkCachedQueryTarget(b *testing.B) {
+	w := NewWorld(1024, 1)
+	children := NewMap[ChildOf](w)
+	filter := NewFilter1[ChildOf](w).Register()
+	for range 1000 {
+		children.NewEntity(&ChildOf{}, w.NewEntity())
+	}
+	parent := w.NewEntity()
+	children.NewEntity(&ChildOf{}, parent)
+	target := Rel[ChildOf](parent)
+	b.ResetTimer()
+	for range b.N {
+		q := filter.Query(target)
+		for q.Next() {
+		}
+	}
+}

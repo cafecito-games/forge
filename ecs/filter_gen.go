@@ -133,6 +133,14 @@ func (f *Filter0) Query(rel ...Relation) Query0 {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -322,6 +330,14 @@ func (f *Filter1[A]) Query(rel ...Relation) Query1[A] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -509,6 +525,14 @@ func (f *Filter2[A, B]) Query(rel ...Relation) Query2[A, B] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -703,6 +727,14 @@ func (f *Filter3[A, B, C]) Query(rel ...Relation) Query3[A, B, C] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -900,6 +932,14 @@ func (f *Filter4[A, B, C, D]) Query(rel ...Relation) Query4[A, B, C, D] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -1100,6 +1140,14 @@ func (f *Filter5[A, B, C, D, E]) Query(rel ...Relation) Query5[A, B, C, D, E] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -1303,6 +1351,14 @@ func (f *Filter6[A, B, C, D, E, F]) Query(rel ...Relation) Query6[A, B, C, D, E,
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -1509,6 +1565,14 @@ func (f *Filter7[A, B, C, D, E, F, G]) Query(rel ...Relation) Query7[A, B, C, D,
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.
@@ -1718,6 +1782,14 @@ func (f *Filter8[A, B, C, D, E, F, G, H]) Query(rel ...Relation) Query8[A, B, C,
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if start == 0 && len(relations) > 0 {
+			// Use the per-archetype target index when it avoids a long table scan.
+			comp := relations[0].component.id
+			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
+				cache = nil
+				rareComp = comp
+			}
+		}
 	} else {
 		// Queries may be created concurrently, so the rare component is cached atomically,
 		// together with the registry version it was determined for.

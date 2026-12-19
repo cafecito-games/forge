@@ -23,6 +23,8 @@ For systematic simulations, it is possible to reset a populated world for reuse:
 
 {{< code-func concepts_test.go TestWorldReset >}}
 
+Discard stored entities when resetting a world. New entities can reuse both the ID and the generation of an old entity.
+
 ## Entities
 
 Entities ({{< api ecs Entity >}}) are used to represent the "objects" in a game or simulation.
@@ -57,6 +59,11 @@ Components can be added to and removed from entities at runtime.
 
 Components are identified by their type. So e.g., all instances of `Position`
 are of the same component type. Each entity can have only one `Position`.
+
+Use distinct Go types for components that share the same fields.
+For example, given a `Vector2` struct, declare `type Position Vector2` and `type Velocity Vector2`.
+With aliases such as `type Position = Vector2` and `type Velocity = Vector2`,
+both names refer to the same type and a query for both returns two pointers to the same component.
 
 Components are simple Go structs and can contain variables of any type,
 including slices and pointers.

@@ -39,7 +39,7 @@ type Entities struct {
 	Recycled int
 	// Current total number of entities in the pool (used + recycled).
 	Total int
-	// Current capacity of entity pool and entity list.
+	// Current capacity of the entity index.
 	Capacity int
 }
 

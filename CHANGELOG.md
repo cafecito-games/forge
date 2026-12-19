@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Bugfixes
+
+- Check entity IDs after `World.Reset` and reject dead entities before copying them (adapted from #520 by [peterpothmann](https://github.com/peterpothmann))
+- Avoid computing pointers past the end of component columns during clearing and copying
+
+### Documentation
+
+- Explain how component type aliases affect queries (#512)
+
+### Performance
+
+- Store entity generations in the entity index and reuse removed entries for recycling (#523 by [peterpothmann](https://github.com/peterpothmann))
+- Use the relation target index when a cached query would scan many tables (#464)
+
 ## [[v0.8.4]](https://github.com/mlange-42/ark/compare/v0.8.3...v0.8.4)
 
 ### Performance

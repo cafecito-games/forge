@@ -51,25 +51,19 @@ Component access through queries is extremely fast (below 1ns per component) due
 
 To retrieve components for a specific entity outside of query execution,
 the World maintains a list indexed by entity ID (as shown leftmost in the diagram above).
-Each entry in this list points to the entity's archetype and the position within the archetype's table.
+Each live entry stores the entity's generation, table ID and row in that table.
 
 This setup enables fast random access to component data, though slightly slower than query-based iteration (≈2ns vs. <1ns), due to the additional indirection.
 
-Note that the entity list also contains entities that are currently not alive,
-because they were removed from the {{< api ecs World >}}.
-These entities are recycled when new entities are requested from the world.
-Therefore, besides the ID shown in the illustration, each entity also has a generation
-variable. It is incremented on each "reincarnation",
-which allows to distinguish recycled from dead entities, as well as from previous or later "incarnations".
-
 ## Entity recycling and generations
 
-The entity list also includes entities that are no longer alive because they have been removed from the World. These inactive entities are recycled when new entities are created, allowing efficient reuse of memory and IDs.
+Removing an entity increments its generation and frees its index entry.
+The entry's row field now points to the next free ID.
+When the world reuses an ID, the new entity receives the updated generation.
+This lets {{< api ecs World.Alive >}} reject references to the removed entity.
 
-To safely distinguish between recycled and stale references, each entity carries a generation counter.
-This counter is incremented every time an entity is "reincarnated".
-It ensures that references to old or removed entities can be detected and invalidated,
-and that different "incarnations" of same entity ID can be distinguished.
+{{< api ecs World.Reset >}} clears the index back to its reserved entries.
+Discard stored entities across resets because a new entity can receive the same ID and generation.
 
 ## Performance
 

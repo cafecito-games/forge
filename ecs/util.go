@@ -29,7 +29,8 @@ func get[T any](storage *componentStorage, index *entityIndex) *T {
 	if col == nil {
 		return nil
 	}
-	return (*T)(col.Get(uintptr(index.row)))
+	// Keep this small enough for the compiler to inline Map.Get.
+	return (*T)(unsafe.Add(col.pointer, uintptr(index.row)*col.itemSize))
 }
 
 // copyPtr copies from one pointer to another.
@@ -66,13 +67,10 @@ func copyRange(src, dst *column, start, count uint32) {
 // Should be used for small ranges (<=64).
 func copyRangeSmall(src, dst *column, start, count uintptr) {
 	elemSize := src.itemSize
-	dstPtr := unsafe.Add(dst.pointer, start*elemSize)
-	srcPtr := src.pointer
-
-	for range count {
+	for i := range count {
+		dstPtr := unsafe.Add(dst.pointer, (start+i)*elemSize)
+		srcPtr := unsafe.Add(src.pointer, i*elemSize)
 		typedmemmove(src.typePtr, dstPtr, srcPtr)
-		dstPtr = unsafe.Add(dstPtr, elemSize)
-		srcPtr = unsafe.Add(srcPtr, elemSize)
 	}
 }
 
@@ -98,17 +96,9 @@ func typedmemclr(typ unsafe.Pointer, dst unsafe.Pointer)
 //go:noescape
 func typedmemmove(typ unsafe.Pointer, dst, src unsafe.Pointer)
 
-type ifaceWords struct {
-	typ  uintptr
-	data uintptr
-}
-
-//nolint:staticcheck,govet
+// rtypePtr returns the runtime type descriptor used by typedmemclr and typedmemmove.
 func rtypePtr(t reflect.Type) unsafe.Pointer {
-	// reflect.Type is interface (type word, data word) in current runtime.
-	// We need the data word, i.e. pointer to runtime type info.
-	w := *(*ifaceWords)(unsafe.Pointer(&t))
-	return unsafe.Pointer(w.data)
+	return reflect.ValueOf(t).UnsafePointer()
 }
 
 // isRelation determines whether a type is a relation component.

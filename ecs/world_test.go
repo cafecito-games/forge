@@ -39,17 +39,30 @@ func TestWorldCopyEntity(t *testing.T) {
 	mapper := NewMap3[Position, Velocity, Heading](w)
 
 	e := mapper.NewEntity(&Position{1, 2}, &Velocity{3, 4}, &Heading{5})
-	w.RemoveEntity(w.NewEntity())
+	removed := w.NewEntity()
+	w.RemoveEntity(removed)
 
 	for i := range 10 {
 		e2 := w.CopyEntity(e)
 		expectEqual(t, i+3, int(e2.ID()))
+		expectTrue(t, w.Alive(e2))
+		expectFalse(t, w.Alive(removed))
 
 		pos, vel, head := mapper.Get(e2)
 		expectEqual(t, Position{1, 2}, *pos)
 		expectEqual(t, Velocity{3, 4}, *vel)
 		expectEqual(t, Heading{5}, *head)
 	}
+}
+
+func TestWorldCopyRecycledEntity(t *testing.T) {
+	w := NewWorld()
+	removed := w.NewEntity()
+	w.RemoveEntity(removed)
+	replacement := w.NewEntity()
+	expectPanicsWithValue(t, "can't copy a dead entity", func() { w.CopyEntity(removed) })
+	expectTrue(t, w.Alive(replacement))
+	expectEqual(t, 1, w.Stats().Entities.Used)
 }
 
 func TestWorldExchange(t *testing.T) {
@@ -439,6 +452,20 @@ func TestWorldRelationBatchSkip(t *testing.T) {
 	expectEqual(t, 1, callRem)
 }
 
+func TestWorldAliveAfterReset(t *testing.T) {
+	w := NewWorld()
+	posMap := NewMap1[Position](w)
+
+	e := posMap.NewEntity(&Position{X: 1})
+	w.Reset()
+
+	expectPanicsWithValue(t, "can't copy a dead entity", func() { w.CopyEntity(e) })
+	expectEqual(t, 0, w.Stats().Entities.Total)
+	expectFalse(t, w.Alive(Entity{id: ^entityID(0)}))
+	expectFalse(t, w.Alive(e))
+	expectPanicsWithValue(t, "can't get components of a dead entity", func() { posMap.Get(e) })
+}
+
 func TestWorldReset(t *testing.T) {
 	world := NewWorld(16)
 	u := world.Unsafe()
@@ -471,7 +498,7 @@ func TestWorldReset(t *testing.T) {
 
 	expectEqual(t, 0, world.storage.tables[0].Len())
 	expectEqual(t, 0, world.storage.tables[1].Len())
-	expectEqual(t, 0, world.storage.entityPool.Len())
+	expectEqual(t, 0, world.storage.entityPool.Len(world.storage.entities))
 	expectEqual(t, 2, len(world.storage.entities))
 	expectEqual(t, 2, len(world.storage.isTarget))
 	expectEqual(t, 0, len(world.storage.archetypes[3].targetTables))
