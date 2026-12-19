@@ -5,6 +5,10 @@
 Forge starts from [Ark v0.8.4](https://github.com/mlange-42/ark/releases/tag/v0.8.4).
 The Go module is now `github.com/cafecito-games/forge`. The build tags are `forge_debug` and `forge_tiny`.
 
+### Compatibility
+
+- Forge now requires Go 1.26 or later. Upgrade older toolchains before updating the module.
+
 ### Bugfixes
 
 - Keep open queries usable across filter registration and removal. Recycle cache and observer IDs and release references on reset.

@@ -78,7 +78,7 @@ Update any integrations that depend on Ark types before passing them Forge value
 
 ## Development
 
-Use Go 1.26.x, Task 3 and golangci-lint 2.11 to match CI. The library supports Go 1.24 and later.
+Forge requires Go 1.26 or later. Use Go 1.26.x, Task 3 and golangci-lint 2.11 to match CI.
 On Linux the Ebitengine example also requires the X11, OpenGL and ALSA development packages listed in [PR Checks](.github/workflows/pr-checks.yml).
 
 - `task ci` runs the Go checks used on pull requests and pushes to main.
