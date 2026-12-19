@@ -172,11 +172,12 @@ func (m *Map{{.}}{{$genericsShort}}) NewBatchFn(count int, fn func(Entity, {{$fn
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map{{.}}{{$genericsShort}}) Get(entity Entity) {{$returnTypes}} {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	{{if eq . 1 -}}
+	return get[A](m.storageA, m.world.storage.liveIndex(entity, "can't get components of a dead entity"))
+	{{- else -}}
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return {{range $i, $v := $upper}}{{if $i}}, {{end}}get[{{$v}}](m.storage{{$v}}, index)
+	{{- end}}
 	{{- end}}
 }
 

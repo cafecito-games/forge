@@ -252,6 +252,17 @@ func (s *storage) isAlive(entity Entity) bool {
 	return uint(entity.id) < uint(len(s.entities)) && s.entities[entity.id].gen == entity.gen && s.entities[entity.id].table != maxTableID
 }
 
+// liveIndex combines the checked lookup and component address lookup for maps.
+func (s *storage) liveIndex(e Entity, message string) *entityIndex {
+	if uint(e.id) < uint(len(s.entities)) {
+		idx := &s.entities[e.id]
+		if idx.gen == e.gen && idx.table != maxTableID {
+			return idx
+		}
+	}
+	panic(message)
+}
+
 // RemoveEntity removes the given entity from the world.
 func (s *storage) RemoveEntity(entity Entity) {
 	if !s.isAlive(entity) {

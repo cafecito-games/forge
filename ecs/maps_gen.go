@@ -138,11 +138,7 @@ func (m *Map1[A]) NewBatchFn(count int, fn func(Entity, *A), rel ...Relation) {
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map1[A]) Get(entity Entity) *A {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
-	return get[A](m.storageA, index)
+	return get[A](m.storageA, m.world.storage.liveIndex(entity, "can't get components of a dead entity"))
 }
 
 // GetUnchecked returns the mapped components for the given entity.
@@ -443,10 +439,7 @@ func (m *Map2[A, B]) NewBatchFn(count int, fn func(Entity, *A, *B), rel ...Relat
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map2[A, B]) Get(entity Entity) (*A, *B) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index)
 }
 
@@ -768,10 +761,7 @@ func (m *Map3[A, B, C]) NewBatchFn(count int, fn func(Entity, *A, *B, *C), rel .
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map3[A, B, C]) Get(entity Entity) (*A, *B, *C) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index)
 }
 
@@ -1109,10 +1099,7 @@ func (m *Map4[A, B, C, D]) NewBatchFn(count int, fn func(Entity, *A, *B, *C, *D)
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map4[A, B, C, D]) Get(entity Entity) (*A, *B, *C, *D) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index)
 }
 
@@ -1466,10 +1453,7 @@ func (m *Map5[A, B, C, D, E]) NewBatchFn(count int, fn func(Entity, *A, *B, *C, 
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map5[A, B, C, D, E]) Get(entity Entity) (*A, *B, *C, *D, *E) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index)
 }
 
@@ -1839,10 +1823,7 @@ func (m *Map6[A, B, C, D, E, F]) NewBatchFn(count int, fn func(Entity, *A, *B, *
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map6[A, B, C, D, E, F]) Get(entity Entity) (*A, *B, *C, *D, *E, *F) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index), get[F](m.storageF, index)
 }
 
@@ -2228,10 +2209,7 @@ func (m *Map7[A, B, C, D, E, F, G]) NewBatchFn(count int, fn func(Entity, *A, *B
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map7[A, B, C, D, E, F, G]) Get(entity Entity) (*A, *B, *C, *D, *E, *F, *G) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index), get[F](m.storageF, index), get[G](m.storageG, index)
 }
 
@@ -2633,10 +2611,7 @@ func (m *Map8[A, B, C, D, E, F, G, H]) NewBatchFn(count int, fn func(Entity, *A,
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map8[A, B, C, D, E, F, G, H]) Get(entity Entity) (*A, *B, *C, *D, *E, *F, *G, *H) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index), get[F](m.storageF, index), get[G](m.storageG, index), get[H](m.storageH, index)
 }
 
@@ -3054,10 +3029,7 @@ func (m *Map9[A, B, C, D, E, F, G, H, I]) NewBatchFn(count int, fn func(Entity, 
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map9[A, B, C, D, E, F, G, H, I]) Get(entity Entity) (*A, *B, *C, *D, *E, *F, *G, *H, *I) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index), get[F](m.storageF, index), get[G](m.storageG, index), get[H](m.storageH, index), get[I](m.storageI, index)
 }
 
@@ -3491,10 +3463,7 @@ func (m *Map10[A, B, C, D, E, F, G, H, I, J]) NewBatchFn(count int, fn func(Enti
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map10[A, B, C, D, E, F, G, H, I, J]) Get(entity Entity) (*A, *B, *C, *D, *E, *F, *G, *H, *I, *J) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index), get[F](m.storageF, index), get[G](m.storageG, index), get[H](m.storageH, index), get[I](m.storageI, index), get[J](m.storageJ, index)
 }
 
@@ -3944,10 +3913,7 @@ func (m *Map11[A, B, C, D, E, F, G, H, I, J, K]) NewBatchFn(count int, fn func(E
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map11[A, B, C, D, E, F, G, H, I, J, K]) Get(entity Entity) (*A, *B, *C, *D, *E, *F, *G, *H, *I, *J, *K) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index), get[F](m.storageF, index), get[G](m.storageG, index), get[H](m.storageH, index), get[I](m.storageI, index), get[J](m.storageJ, index), get[K](m.storageK, index)
 }
 
@@ -4413,10 +4379,7 @@ func (m *Map12[A, B, C, D, E, F, G, H, I, J, K, L]) NewBatchFn(count int, fn fun
 //
 // ⚠️ Do not store the obtained pointers outside of the current context!
 func (m *Map12[A, B, C, D, E, F, G, H, I, J, K, L]) Get(entity Entity) (*A, *B, *C, *D, *E, *F, *G, *H, *I, *J, *K, *L) {
-	if !m.world.storage.isAlive(entity) {
-		panic("can't get components of a dead entity")
-	}
-	index := &m.world.storage.entities[entity.id]
+	index := m.world.storage.liveIndex(entity, "can't get components of a dead entity")
 	return get[A](m.storageA, index), get[B](m.storageB, index), get[C](m.storageC, index), get[D](m.storageD, index), get[E](m.storageE, index), get[F](m.storageF, index), get[G](m.storageG, index), get[H](m.storageH, index), get[I](m.storageI, index), get[J](m.storageJ, index), get[K](m.storageK, index), get[L](m.storageL, index)
 }
 
