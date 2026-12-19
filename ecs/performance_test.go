@@ -68,6 +68,7 @@ func BenchmarkReads(b *testing.B) {
 		}
 	}
 }
+
 func BenchmarkLifetime(b *testing.B) {
 	w := NewWorld(1024)
 	e := w.NewEntity()
@@ -141,6 +142,32 @@ func BenchmarkTargetCleanup(b *testing.B) {
 				}
 				w.RemoveEntity(p)
 				w.RemoveEntities(NewFilter1[ChildOf](w).Batch(), nil)
+			}
+		})
+	}
+}
+
+func BenchmarkRelationQueries(b *testing.B) {
+	for _, mode := range []string{"dynamic", "cached", "fixed"} {
+		b.Run(mode, func(b *testing.B) {
+			w := NewWorld()
+			p, q := w.NewEntity(), w.NewEntity()
+			m := NewMap2[ChildOf, ChildOf2](w)
+			rel := []Relation{RelIdx(0, p), RelIdx(1, q)}
+			m.NewEntity(&ChildOf{}, &ChildOf2{}, rel...)
+			f := NewFilter2[ChildOf, ChildOf2](w)
+			if mode == "fixed" {
+				f.Relations(rel[0])
+				rel = rel[1:]
+			}
+			if mode != "dynamic" {
+				f.Register()
+			}
+			for b.Loop() {
+				x := f.Query(rel...)
+				y := f.Query(rel...)
+				x.Close()
+				y.Close()
 			}
 		})
 	}
