@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/static/images/logo.svg" width="120" alt="Forge logo">
+
 # Forge
 
 **A fast, type-safe Entity Component System for Go games and simulations.**

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="heat" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#dc2626"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#facc15"/>
+    </linearGradient>
+    <clipPath id="flame">
+      <path d="M66 8 C72 32 102 48 102 80 C102 104 85 120 64 120 C43 120 26 104 26 80 C26 64 35 53 42 40 C46 51 51 56 56 56 C54 38 58 22 66 8 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#flame)" fill="url(#heat)">
+    <rect x="26" y="0" width="12" height="128"/>
+    <rect x="42" y="0" width="12" height="128"/>
+    <rect x="58" y="0" width="12" height="128"/>
+    <rect x="74" y="0" width="12" height="128"/>
+    <rect x="90" y="0" width="12" height="128"/>
+  </g>
+</svg>
