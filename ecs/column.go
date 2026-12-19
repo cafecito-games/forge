@@ -153,9 +153,6 @@ func (c *entityColumn) CopyToEnd(from *entityColumn, ownLen uint32, count uint32
 }
 
 // Set overwrites the component at the given index.
-func (c *entityColumn) Set(index uint32, comp unsafe.Pointer) unsafe.Pointer {
-	dst := c.Get(uintptr(index))
-
-	copyPtr(comp, dst, entitySize)
-	return dst
+func (c *entityColumn) Set(index uint32, entity Entity) {
+	*(*Entity)(c.Get(uintptr(index))) = entity
 }

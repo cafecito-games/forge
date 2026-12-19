@@ -73,7 +73,7 @@ func (t *table) HasRelations() bool {
 func (t *table) Add(entity Entity) uint32 {
 	idx := t.len
 	t.Alloc(1)
-	t.entities.Set(idx, unsafe.Pointer(&entity))
+	t.entities.Set(idx, entity)
 	return idx
 }
 
@@ -116,7 +116,7 @@ func (t *table) CopyAll(table *table, index uint32, srcIndex uint32) {
 
 // SetEntity sets the entity at the given row index.
 func (t *table) SetEntity(index uint32, entity Entity) {
-	t.entities.Set(index, unsafe.Pointer(&entity))
+	t.entities.Set(index, entity)
 }
 
 // Alloc allocates memory for the given number of entities.
