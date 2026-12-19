@@ -50,3 +50,16 @@ Until all callbacks return, queries see only the old population. An initializer
 panic clears pending rows, consumes no IDs and fires no events. Capacity growth
 and side effects in your own code remain. Creation observers see the whole batch.
 If an observer panics, the entities stay committed and later observers may not run.
+
+### Collecting committed handles
+
+Use {{< api ecs Layout.AppendBatchFn >}} to match input records to their entities
+without installing an observer or running another query.
+
+{{< code-func batch_test.go TestAppendBatch >}}
+
+The new handles follow input order, even when Forge reuses IDs. Pass a slice
+with enough spare capacity to reuse its backing array. To preserve an existing
+prefix, pass the full slice and read the new handles starting at its previous length.
+Forge appends only after all creation observers return. A panic leaves the
+destination untouched by Forge, with the same commit rules as NewBatchFn.
