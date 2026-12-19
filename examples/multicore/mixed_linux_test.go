@@ -38,6 +38,7 @@ func (c *choices) claim(p *pipeline) {
 }
 
 type simulation struct {
+	projection
 	w               *ecs.World
 	m               bindings
 	p               *pipeline
@@ -70,6 +71,7 @@ func newSim(n int, layout, mode string) *simulation {
 	}
 	s.tracker = ecs.NewChangeTracker[revision](w, size/2)
 	s.cursor = s.tracker.Cursor()
+	s.setup()
 	return s
 }
 func (s *simulation) inputs() {
@@ -88,6 +90,12 @@ func (s *simulation) inputs() {
 		i := (s.tick*37 + j) % len(s.ids)
 		e := s.ids[i]
 		s.m.c.Get(e).v++
+		if s.mode == "memo" {
+			s.versions[i]++
+		}
+		if s.mode == "demand" || s.mode == "adaptive" || s.mode == "swap" || s.mode == "combo" {
+			s.keys[i] = ecs.Entity{}
+		}
 		s.tracker.Mark(e)
 	}
 }
@@ -133,36 +141,25 @@ func (s *simulation) discover() {
 		width = n / len(s.views)
 	}
 	for i := range s.views {
-		start := (i*width + s.tick) % n
-		if width == n/4 {
-			start = (i*17 + s.tick) % n
-		}
-		if s.layout == "hot" {
-			start = s.tick % n
-		}
-		v := s.views[i][:0]
-		for j := range width {
-			v = append(v, (start+j)%n)
-		}
-		s.views[i] = v
-	}
-}
-func (s *simulation) project() {
-	s.d(s.workers, func(k int) {
-		for i := k * len(s.views) / s.workers; i < (k+1)*len(s.views)/s.workers; i++ {
-			dst := s.slots[i][:0]
-			for _, j := range s.views[i] {
-				dst = append(dst, pack(s.m.all.Get(s.ids[j])).public()^i)
+		start := s.offset(i, width)
+		if s.mode == "original" {
+			v := s.views[i][:0]
+			for j := range width {
+				v = append(v, (start+j)%n)
 			}
-			s.slots[i] = dst
+			s.views[i] = v
+		} else {
+			s.views[i] = s.ring[start : start+width]
 		}
-	})
+	}
 }
 func (s *simulation) step() {
 	a := time.Now()
 	s.inputs()
 	b := time.Now()
-	s.move()
+	if !s.isolate {
+		s.move()
+	}
 	c := time.Now()
 	s.discover()
 	d := time.Now()
@@ -201,13 +198,9 @@ func TestMixed(t *testing.T) {
 		t.Skip()
 	}
 	for _, layout := range []string{"crowd", "far", "burst"} {
-		for _, mode := range []string{"indexed", "rank"} {
+		for _, mode := range []string{"original", "indexed", "rank", "demand", "pool", "memo", "eager"} {
 			name := fmt.Sprintf("mixed/%s/%s", layout, mode)
-			var s *simulation
-			measure(t, name, func() cycle { s = newSim(200, layout, mode); return cycle{s.step, s.verify} })
-			if s != nil {
-				s.times.report(name)
-			}
+			runSim(t, name, 200, layout, mode, false)
 		}
 	}
 }
@@ -234,5 +227,22 @@ func TestEquivalent(t *testing.T) {
 	}
 	if b.rebuilds != 2 {
 		t.Fatal("overflow")
+	}
+}
+
+func TestProjectionOracle(t *testing.T) {
+	for _, mode := range projectionModes {
+		s := newSim(50, "crowd", mode)
+		s.isolate = true
+		if mode == "memo" {
+			for i := range s.memo {
+				s.memo[i] = make([]cached, 13)
+			}
+		}
+		for range 18 {
+			s.step()
+			s.verify()
+		}
+		s.close()
 	}
 }
