@@ -9,6 +9,30 @@ tasks:
     cmds:
       - task --list
 
+  changelog:check:
+    desc: Validate CHANGELOG.md
+    cmds:
+      - go run ./internal/changelog check
+
+  changelog:release:
+    desc: Move Unreleased into a dated section for VERSION
+    requires:
+      vars: [VERSION]
+    env:
+      TAG: '{{.VERSION}}'
+    cmds:
+      - go run ./internal/changelog -version "$TAG" release
+
+  changelog:notes:
+    desc: Print the release notes for VERSION
+    silent: true
+    requires:
+      vars: [VERSION]
+    env:
+      TAG: '{{.VERSION}}'
+    cmds:
+      - go run ./internal/changelog -version "$TAG" notes
+
   build:
     desc: Build the library, benchmarks and examples
     cmds:
@@ -101,6 +125,7 @@ tasks:
   ci:
     desc: Run the local Go checks used in CI
     cmds:
+      - task: changelog:check
       - task: tidy:check
       - task: format:check
       - task: generate:check
