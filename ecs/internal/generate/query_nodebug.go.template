@@ -60,7 +60,7 @@ func (q *Query{{.}}{{$genericsShort}}) Entities() []Entity {
 func (q *Query{{.}}{{$genericsShort}}) Get() {{$return}} {
 	index := q.cursor.index
 	return {{range $i, $v := $upper}}{{if $i}},
-		{{end}}(*{{$v}})(unsafe.Add(q.columnPtr{{$v}}, index*q.itemSize{{$v}})){{end}}
+		{{end}}(*{{$v}})(unsafe.Add(q.columnPtr{{$v}}, index*unsafe.Sizeof(*new({{$v}})))){{end}}
 }
 
 // GetColumns returns the queried component columns of the current table.

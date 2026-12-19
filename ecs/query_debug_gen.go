@@ -87,7 +87,7 @@ func (q *Query1[A]) Entities() []Entity {
 func (q *Query1[A]) Get() *A {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A))))
 }
 
 // GetColumns returns the queried component columns of the current table.
@@ -141,8 +141,8 @@ func (q *Query2[A, B]) Entities() []Entity {
 func (q *Query2[A, B]) Get() (*A, *B) {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA)),
-		(*B)(unsafe.Add(q.columnPtrB, index*q.itemSizeB))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A)))),
+		(*B)(unsafe.Add(q.columnPtrB, index*unsafe.Sizeof(*new(B))))
 }
 
 // GetColumns returns the queried component columns of the current table.
@@ -197,9 +197,9 @@ func (q *Query3[A, B, C]) Entities() []Entity {
 func (q *Query3[A, B, C]) Get() (*A, *B, *C) {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA)),
-		(*B)(unsafe.Add(q.columnPtrB, index*q.itemSizeB)),
-		(*C)(unsafe.Add(q.columnPtrC, index*q.itemSizeC))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A)))),
+		(*B)(unsafe.Add(q.columnPtrB, index*unsafe.Sizeof(*new(B)))),
+		(*C)(unsafe.Add(q.columnPtrC, index*unsafe.Sizeof(*new(C))))
 }
 
 // GetColumns returns the queried component columns of the current table.
@@ -255,10 +255,10 @@ func (q *Query4[A, B, C, D]) Entities() []Entity {
 func (q *Query4[A, B, C, D]) Get() (*A, *B, *C, *D) {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA)),
-		(*B)(unsafe.Add(q.columnPtrB, index*q.itemSizeB)),
-		(*C)(unsafe.Add(q.columnPtrC, index*q.itemSizeC)),
-		(*D)(unsafe.Add(q.columnPtrD, index*q.itemSizeD))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A)))),
+		(*B)(unsafe.Add(q.columnPtrB, index*unsafe.Sizeof(*new(B)))),
+		(*C)(unsafe.Add(q.columnPtrC, index*unsafe.Sizeof(*new(C)))),
+		(*D)(unsafe.Add(q.columnPtrD, index*unsafe.Sizeof(*new(D))))
 }
 
 // GetColumns returns the queried component columns of the current table.
@@ -315,11 +315,11 @@ func (q *Query5[A, B, C, D, E]) Entities() []Entity {
 func (q *Query5[A, B, C, D, E]) Get() (*A, *B, *C, *D, *E) {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA)),
-		(*B)(unsafe.Add(q.columnPtrB, index*q.itemSizeB)),
-		(*C)(unsafe.Add(q.columnPtrC, index*q.itemSizeC)),
-		(*D)(unsafe.Add(q.columnPtrD, index*q.itemSizeD)),
-		(*E)(unsafe.Add(q.columnPtrE, index*q.itemSizeE))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A)))),
+		(*B)(unsafe.Add(q.columnPtrB, index*unsafe.Sizeof(*new(B)))),
+		(*C)(unsafe.Add(q.columnPtrC, index*unsafe.Sizeof(*new(C)))),
+		(*D)(unsafe.Add(q.columnPtrD, index*unsafe.Sizeof(*new(D)))),
+		(*E)(unsafe.Add(q.columnPtrE, index*unsafe.Sizeof(*new(E))))
 }
 
 // GetColumns returns the queried component columns of the current table.
@@ -377,12 +377,12 @@ func (q *Query6[A, B, C, D, E, F]) Entities() []Entity {
 func (q *Query6[A, B, C, D, E, F]) Get() (*A, *B, *C, *D, *E, *F) {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA)),
-		(*B)(unsafe.Add(q.columnPtrB, index*q.itemSizeB)),
-		(*C)(unsafe.Add(q.columnPtrC, index*q.itemSizeC)),
-		(*D)(unsafe.Add(q.columnPtrD, index*q.itemSizeD)),
-		(*E)(unsafe.Add(q.columnPtrE, index*q.itemSizeE)),
-		(*F)(unsafe.Add(q.columnPtrF, index*q.itemSizeF))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A)))),
+		(*B)(unsafe.Add(q.columnPtrB, index*unsafe.Sizeof(*new(B)))),
+		(*C)(unsafe.Add(q.columnPtrC, index*unsafe.Sizeof(*new(C)))),
+		(*D)(unsafe.Add(q.columnPtrD, index*unsafe.Sizeof(*new(D)))),
+		(*E)(unsafe.Add(q.columnPtrE, index*unsafe.Sizeof(*new(E)))),
+		(*F)(unsafe.Add(q.columnPtrF, index*unsafe.Sizeof(*new(F))))
 }
 
 // GetColumns returns the queried component columns of the current table.
@@ -441,13 +441,13 @@ func (q *Query7[A, B, C, D, E, F, G]) Entities() []Entity {
 func (q *Query7[A, B, C, D, E, F, G]) Get() (*A, *B, *C, *D, *E, *F, *G) {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA)),
-		(*B)(unsafe.Add(q.columnPtrB, index*q.itemSizeB)),
-		(*C)(unsafe.Add(q.columnPtrC, index*q.itemSizeC)),
-		(*D)(unsafe.Add(q.columnPtrD, index*q.itemSizeD)),
-		(*E)(unsafe.Add(q.columnPtrE, index*q.itemSizeE)),
-		(*F)(unsafe.Add(q.columnPtrF, index*q.itemSizeF)),
-		(*G)(unsafe.Add(q.columnPtrG, index*q.itemSizeG))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A)))),
+		(*B)(unsafe.Add(q.columnPtrB, index*unsafe.Sizeof(*new(B)))),
+		(*C)(unsafe.Add(q.columnPtrC, index*unsafe.Sizeof(*new(C)))),
+		(*D)(unsafe.Add(q.columnPtrD, index*unsafe.Sizeof(*new(D)))),
+		(*E)(unsafe.Add(q.columnPtrE, index*unsafe.Sizeof(*new(E)))),
+		(*F)(unsafe.Add(q.columnPtrF, index*unsafe.Sizeof(*new(F)))),
+		(*G)(unsafe.Add(q.columnPtrG, index*unsafe.Sizeof(*new(G))))
 }
 
 // GetColumns returns the queried component columns of the current table.
@@ -507,14 +507,14 @@ func (q *Query8[A, B, C, D, E, F, G, H]) Entities() []Entity {
 func (q *Query8[A, B, C, D, E, F, G, H]) Get() (*A, *B, *C, *D, *E, *F, *G, *H) {
 	q.cursor.checkQueryGet()
 	index := q.cursor.index
-	return (*A)(unsafe.Add(q.columnPtrA, index*q.itemSizeA)),
-		(*B)(unsafe.Add(q.columnPtrB, index*q.itemSizeB)),
-		(*C)(unsafe.Add(q.columnPtrC, index*q.itemSizeC)),
-		(*D)(unsafe.Add(q.columnPtrD, index*q.itemSizeD)),
-		(*E)(unsafe.Add(q.columnPtrE, index*q.itemSizeE)),
-		(*F)(unsafe.Add(q.columnPtrF, index*q.itemSizeF)),
-		(*G)(unsafe.Add(q.columnPtrG, index*q.itemSizeG)),
-		(*H)(unsafe.Add(q.columnPtrH, index*q.itemSizeH))
+	return (*A)(unsafe.Add(q.columnPtrA, index*unsafe.Sizeof(*new(A)))),
+		(*B)(unsafe.Add(q.columnPtrB, index*unsafe.Sizeof(*new(B)))),
+		(*C)(unsafe.Add(q.columnPtrC, index*unsafe.Sizeof(*new(C)))),
+		(*D)(unsafe.Add(q.columnPtrD, index*unsafe.Sizeof(*new(D)))),
+		(*E)(unsafe.Add(q.columnPtrE, index*unsafe.Sizeof(*new(E)))),
+		(*F)(unsafe.Add(q.columnPtrF, index*unsafe.Sizeof(*new(F)))),
+		(*G)(unsafe.Add(q.columnPtrG, index*unsafe.Sizeof(*new(G)))),
+		(*H)(unsafe.Add(q.columnPtrH, index*unsafe.Sizeof(*new(H))))
 }
 
 // GetColumns returns the queried component columns of the current table.
