@@ -45,6 +45,19 @@ go get github.com/cafecito-games/forge/ecs
 
 Forge requires Go 1.26 or later.
 
+## AI agent skill
+
+The [Forge ECS skill](skills/forge-ecs/SKILL.md) helps coding agents set up Forge,
+write systems and review existing Go projects for correctness and performance.
+
+From your project's root, install it with [Vercel Skills](https://github.com/vercel-labs/skills) and select your agent when prompted.
+
+```sh
+npx skills add cafecito-games/forge --skill forge-ecs
+```
+
+For example, ask your agent to “Use forge-ecs to audit our update loop for open queries and stale component pointers. Show the affected lines and suggest fixes.”
+
 ## Quickstart
 
 This program creates 1,000 entities and moves each one by its velocity for 5,000 steps.

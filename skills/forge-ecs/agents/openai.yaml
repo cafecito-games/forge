@@ -1,0 +1,4 @@
+interface:
+  display_name: "Forge ECS"
+  short_description: "Set up, use, and audit Forge ECS in Go projects"
+  default_prompt: "Use $forge-ecs to review this Go project for Forge ECS usage errors."
