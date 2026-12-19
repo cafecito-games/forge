@@ -249,7 +249,7 @@ func (s *storage) AddComponent(id uint8) {
 // isAlive returns whether the given entity is alive, based on the generation in the entity index.
 // An ID can be outside the current index after World.Reset.
 func (s *storage) isAlive(entity Entity) bool {
-	return uint(entity.id) < uint(len(s.entities)) && s.entities[entity.id].gen == entity.gen
+	return uint(entity.id) < uint(len(s.entities)) && s.entities[entity.id].gen == entity.gen && s.entities[entity.id].table != maxTableID
 }
 
 // RemoveEntity removes the given entity from the world.
@@ -291,8 +291,8 @@ func (s *storage) RemoveEntity(entity Entity) {
 
 // Reset the storage.
 func (s *storage) Reset() {
+	s.entityPool.Reset(len(s.entities))
 	s.entities = s.entities[:reservedEntities]
-	s.entityPool.Reset()
 	s.isTarget = s.isTarget[:reservedEntities]
 	s.cache.Reset()
 	s.locks.Reset()

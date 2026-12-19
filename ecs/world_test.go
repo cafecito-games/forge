@@ -512,8 +512,8 @@ func TestWorldReset(t *testing.T) {
 	u.NewEntity(posID, velID)
 	u.NewEntity(posID, velID)
 
-	expectEqual(t, Entity{2, 0}, e1)
-	expectEqual(t, Entity{3, 0}, e2)
+	expectEqual(t, Entity{2, 2}, e1)
+	expectEqual(t, Entity{3, 1}, e2)
 
 	query = NewUnsafeFilter(world).Query()
 	expectEqual(t, 4, query.Count())

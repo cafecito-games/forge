@@ -231,7 +231,8 @@ func (w *World) Event(tp EventType) Event {
 // Reset removes all entities and resources from the world,
 // and un-registers all cached filters and observers.
 //
-// Discard stored entities before repopulating the world. IDs and generations can both be reused.
+// Old handles stay dead when IDs are reused, until a 32-bit generation wraps.
+// [Unsafe.LoadEntities] intentionally restores saved generations instead.
 //
 // Does NOT free reserved memory, remove archetypes, or clear the registry.
 // However, it removes archetypes with a relation component.

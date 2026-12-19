@@ -12,6 +12,7 @@ type number interface {
 // holds the ID of the next free entity, and the gen field the generation
 // it gets when it is recycled.
 type entityPool struct {
+	highWater int // Slots retained beyond the index length after Reset.
 	next      entityID
 	available uint32
 	reserved  entityID
@@ -30,7 +31,14 @@ func newEntityPool(reserved uint32) entityPool {
 func (p *entityPool) Get(entities *[]entityIndex, isTarget *[]bool) Entity {
 	if p.available == 0 {
 		e := Entity{id: entityID(len(*entities)), gen: 0}
-		*entities = append(*entities, entityIndex{table: maxTableID})
+		// Reuse the slot before overwriting its generation. Growth cannot
+		// relocate the index until all retained slots have been consumed.
+		if len(*entities) < p.highWater {
+			*entities = (*entities)[:len(*entities)+1]
+			e.gen = (*entities)[e.id].gen + 1
+		} else {
+			*entities = append(*entities, entityIndex{table: maxTableID})
+		}
 		*isTarget = append(*isTarget, false)
 		return e
 	}
@@ -57,7 +65,8 @@ func (p *entityPool) Recycle(entities []entityIndex, e Entity) {
 }
 
 // Reset recycles all entities. The caller must truncate the entity index to the reserved entities.
-func (p *entityPool) Reset() {
+func (p *entityPool) Reset(size int) {
+	p.highWater = max(p.highWater, size)
 	p.next = 0
 	p.available = 0
 }

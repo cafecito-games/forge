@@ -46,6 +46,7 @@ func TestEntityPool(t *testing.T) {
 
 	e0Old := e0
 	e0 = p.Get(&entities, &targets)
+	entities[e0.id].table = 0
 	expectEqual(t, Entity{e0Old.id, 1}, e0, "Recycled entity should have the same ID and the next generation")
 	expectTrue(t, testAlive(entities, e0), "Recycled entity of new generation should be alive")
 	expectFalse(t, testAlive(entities, e0Old), "Recycled entity of old generation should not be alive")
@@ -81,15 +82,16 @@ func TestEntityPoolStochastic(t *testing.T) {
 	entities := newTestEntityIndex(16)
 
 	for range n {
+		p.Reset(len(entities))
 		entities = entities[:reservedEntities]
 		targets = targets[:reservedEntities]
-		p.Reset()
 		expectEqual(t, 0, p.Len(entities))
 		expectEqual(t, 0, p.Available())
 
 		alive := map[Entity]bool{}
 		for range n {
 			e := p.Get(&entities, &targets)
+			entities[e.id] = entityIndex{gen: e.gen}
 			alive[e] = true
 		}
 
@@ -106,6 +108,7 @@ func TestEntityPoolStochastic(t *testing.T) {
 		}
 		for range n {
 			e := p.Get(&entities, &targets)
+			entities[e.id] = entityIndex{gen: e.gen}
 			alive[e] = true
 		}
 		for e, isAlive := range alive {
