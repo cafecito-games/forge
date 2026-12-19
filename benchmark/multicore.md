@@ -1,5 +1,8 @@
 # Multicore experiment
 
+See the [mixed tick follow-up](research.md) for comparisons against already
+sharded indexed reads, including publication and the next serial phase.
+
 **Start with observer sharding for heavy overlap.** Use typed ranges for
 independent rows. Keep a serial cutoff for light visibility. Batch distinct
 writes directly and coalesce duplicate-heavy output only when consumers
