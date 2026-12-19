@@ -659,6 +659,9 @@ func (s *storage) getBatchTables(batch *Batch) []tableID {
 
 	if batch.filter.cache != maxCacheID {
 		cache := s.getRegisteredFilter(batch.filter.cache)
+		if cache == nil || cache.filter != batch.filter {
+			panic("invalid cached filter")
+		}
 		for _, tableID := range cache.tables.tables {
 			table := &s.tables[tableID]
 			if table.Len() == 0 {

@@ -11,7 +11,7 @@ type cacheEntry struct {
 	filter    *filter      // The underlying filter.
 	tables    tableIDs     // Tables matching the filter.
 	relations []relationID // Entity relationships.
-	id        cacheID      // Entry ID.
+	index     int          // Position in the active list.
 }
 
 // cache provides filter caching to speed up queries.
@@ -26,8 +26,8 @@ type cacheEntry struct {
 // The overhead of tracking cached filters internally is very low,
 // as updates are required only when new archetypes are created.
 type cache struct {
-	indices map[cacheID]int  // Mapping from filter IDs to indices in filters
-	filters []cacheEntry     // The cached filters, indexed by indices
+	byID    []*cacheEntry    // Dense recycled IDs. Entries stay stable for open queries.
+	filters []*cacheEntry    // Active entries for table updates.
 	intPool intPool[cacheID] // Pool for filter IDs
 }
 
@@ -35,49 +35,55 @@ type cache struct {
 func newCache() cache {
 	return cache{
 		intPool: newIntPool[cacheID](128),
-		indices: map[cacheID]int{},
-		filters: []cacheEntry{},
 	}
 }
 
 // getEntry returns the cache entry for the given ID.
 func (c *cache) getEntry(id cacheID) *cacheEntry {
-	return &c.filters[c.indices[id]]
+	return c.byID[id]
 }
 
 // register a filter.
 func (c *cache) register(storage *storage, filter *filter, relations []relationID) {
-	// TODO: prevent duplicate registration
+	if filter.cache != maxCacheID {
+		panic("filter already registered")
+	}
 	id := c.intPool.Get()
 	filter.cache = id
 	index := len(c.filters)
 	tables := newTableIDs(storage.getCacheTables(filter, relations)...)
-	c.filters = append(c.filters,
-		cacheEntry{
-			id:        id,
-			filter:    filter,
-			relations: relations,
-			tables:    tables,
-		})
-	c.indices[id] = index
+	entry := &cacheEntry{
+		index:     index,
+		filter:    filter,
+		relations: relations,
+		tables:    tables,
+	}
+	c.filters = append(c.filters, entry)
+	if int(id) == len(c.byID) {
+		c.byID = append(c.byID, entry)
+	} else {
+		c.byID[id] = entry
+	}
 }
 
 // unregister a filter.
 func (c *cache) unregister(filter *filter) {
-	idx, ok := c.indices[filter.cache]
-	if !ok {
+	id := filter.cache
+	if uint(id) >= uint(len(c.byID)) || c.byID[id] == nil || c.byID[id].filter != filter {
 		panic("no filter for id found to unregister")
 	}
-	delete(c.indices, filter.cache)
+	idx := c.byID[id].index
+	c.byID[id] = nil
+	c.intPool.Recycle(id)
 
 	filter.cache = maxCacheID
 
 	last := len(c.filters) - 1
 	if idx != last {
 		c.filters[idx], c.filters[last] = c.filters[last], c.filters[idx]
-		c.indices[c.filters[idx].id] = idx
+		c.filters[idx].index = idx
 	}
-	c.filters[last] = cacheEntry{}
+	c.filters[last] = nil
 	c.filters = c.filters[:last]
 }
 
@@ -88,7 +94,7 @@ func (c *cache) addTable(storage *storage, table *table) {
 	arch := &storage.archetypes[table.archetype]
 	if !table.HasRelations() {
 		for i := range c.filters {
-			e := &c.filters[i]
+			e := c.filters[i]
 			if !e.filter.matches(&arch.mask) {
 				continue
 			}
@@ -98,7 +104,7 @@ func (c *cache) addTable(storage *storage, table *table) {
 	}
 
 	for i := range c.filters {
-		e := &c.filters[i]
+		e := c.filters[i]
 		if !e.filter.matches(&arch.mask) {
 			continue
 		}
@@ -119,7 +125,7 @@ func (c *cache) removeTable(table *table) {
 	//	return
 	//}
 	for i := range c.filters {
-		e := &c.filters[i]
+		e := c.filters[i]
 		e.tables.Remove(table.id)
 	}
 }
@@ -127,14 +133,16 @@ func (c *cache) removeTable(table *table) {
 // Reset the cache.
 // Un-registers all filters.
 func (c *cache) Reset() {
-	if len(c.indices) == 0 {
+	if len(c.byID) == 0 {
 		return
 	}
 	for i := range c.filters {
-		f := &c.filters[i]
+		f := c.filters[i]
 		f.filter.cache = maxCacheID
 	}
-	c.indices = map[cacheID]int{}
+	clear(c.byID)
+	c.byID = c.byID[:0]
+	clear(c.filters)
 	c.filters = c.filters[:0]
 	c.intPool.Reset()
 }

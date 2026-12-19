@@ -221,10 +221,11 @@ func (m *observerManager) RemoveObserver(o *Observer) {
 	}
 
 	idx, ok := m.indices[o.id]
-	if !ok {
+	if !ok || int(idx) >= len(m.observers[o.event]) || m.observers[o.event][idx] != &o.observerData {
 		panic("can't unregister observer, not found")
 	}
 	delete(m.indices, o.id)
+	m.pool.Recycle(o.id)
 
 	observers := m.observers[o.event]
 	observers[idx].id = maxObserverID
@@ -546,7 +547,7 @@ func (m *observerManager) Reset() {
 		return
 	}
 
-	for i := range m.maxEventType + 1 {
+	for i := range int(m.maxEventType) + 1 {
 		if !m.hasObservers[i] {
 			continue
 		}
@@ -555,7 +556,8 @@ func (m *observerManager) Reset() {
 			delete(m.indices, o.id)
 			o.id = maxObserverID
 		}
-		m.observers[i] = m.observers[i][:0]
+		clear(obs)
+		m.observers[i] = obs[:0]
 		m.hasObservers[i] = false
 		m.allComps[i].Reset()
 		m.allWith[i].Reset()

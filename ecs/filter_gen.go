@@ -112,6 +112,7 @@ func (f *Filter0) Register() *Filter0 {
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter0) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -133,6 +134,9 @@ func (f *Filter0) Query(rel ...Relation) Query0 {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -309,6 +313,7 @@ func (f *Filter1[A]) Register() *Filter1[A] {
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter1[A]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -330,6 +335,9 @@ func (f *Filter1[A]) Query(rel ...Relation) Query1[A] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -504,6 +512,7 @@ func (f *Filter2[A, B]) Register() *Filter2[A, B] {
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter2[A, B]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -525,6 +534,9 @@ func (f *Filter2[A, B]) Query(rel ...Relation) Query2[A, B] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -706,6 +718,7 @@ func (f *Filter3[A, B, C]) Register() *Filter3[A, B, C] {
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter3[A, B, C]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -727,6 +740,9 @@ func (f *Filter3[A, B, C]) Query(rel ...Relation) Query3[A, B, C] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -911,6 +927,7 @@ func (f *Filter4[A, B, C, D]) Register() *Filter4[A, B, C, D] {
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter4[A, B, C, D]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -932,6 +949,9 @@ func (f *Filter4[A, B, C, D]) Query(rel ...Relation) Query4[A, B, C, D] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -1119,6 +1139,7 @@ func (f *Filter5[A, B, C, D, E]) Register() *Filter5[A, B, C, D, E] {
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter5[A, B, C, D, E]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -1140,6 +1161,9 @@ func (f *Filter5[A, B, C, D, E]) Query(rel ...Relation) Query5[A, B, C, D, E] {
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -1330,6 +1354,7 @@ func (f *Filter6[A, B, C, D, E, F]) Register() *Filter6[A, B, C, D, E, F] {
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter6[A, B, C, D, E, F]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -1351,6 +1376,9 @@ func (f *Filter6[A, B, C, D, E, F]) Query(rel ...Relation) Query6[A, B, C, D, E,
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -1544,6 +1572,7 @@ func (f *Filter7[A, B, C, D, E, F, G]) Register() *Filter7[A, B, C, D, E, F, G] 
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter7[A, B, C, D, E, F, G]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -1565,6 +1594,9 @@ func (f *Filter7[A, B, C, D, E, F, G]) Query(rel ...Relation) Query7[A, B, C, D,
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
@@ -1761,6 +1793,7 @@ func (f *Filter8[A, B, C, D, E, F, G, H]) Register() *Filter8[A, B, C, D, E, F, 
 }
 
 // Unregister this filter from the world's filter cache.
+// Open queries keep their matching tables and can finish normally.
 func (f *Filter8[A, B, C, D, E, F, G, H]) Unregister() {
 	if f.filter.cache == maxCacheID {
 		panic("filter is not registered, can't unregister")
@@ -1782,6 +1815,9 @@ func (f *Filter8[A, B, C, D, E, F, G, H]) Query(rel ...Relation) Query8[A, B, C,
 	if f.filter.cache != maxCacheID {
 		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
 		if start == 0 && len(relations) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
 			comp := relations[0].component.id
