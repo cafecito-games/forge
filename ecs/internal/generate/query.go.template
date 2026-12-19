@@ -140,13 +140,6 @@ func (q *Query{{.}}{{$genericsShort}}) Close() {
 }
 
 func (q *Query{{.}}{{$genericsShort}}) nextTableOrArchetype() bool {
- if q.advanceTable() {return true}
- q.Close()
- return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query{{.}}{{$genericsShort}}) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -192,6 +185,7 @@ func (q *Query{{.}}{{$genericsShort}}) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -206,6 +200,9 @@ func (q *Query{{.}}{{$genericsShort}}) nextTable(tables []tableID) bool {
 		q.setTable(q.cursor.table, table)
 		return true
 	}
+	if q.cache != nil {
+		q.Close()
+	}
 	return false
 }
 
@@ -219,7 +216,6 @@ func (q *Query{{.}}{{$genericsShort}}) setTable(index int32, table *table) {
 	q.cursor.index = 0
 	q.cursor.maxIndex = int64(q.table.len - 1)
 }
-
 
 // Range{{.}} is a private row cursor valid only during a [Filter{{.}}.Ranges] callback.
 // Use Next before reading Entity{{if .}} or Get{{end}}.
@@ -243,9 +239,9 @@ func (r *Range{{.}}{{$genericsShort}}) Get() {{$return}} {
 func (f *Filter{{.}}{{$genericsShort}}) Ranges(size int, dispatch RangeDispatch, visit func(int, Range{{.}}{{$genericsShort}}), rel ...Relation) {
  q:=f.Query(rel...)
  defer q.Close()
- plan:=planRanges(size,func()*table{
- if q.advanceTable(){return q.table}
- return nil
+ plan:=planRanges(size,q.Count(),func()*table{
+ if !q.NextTable(){panic("range table count mismatch")}
+ return q.table
  })
  dispatch(len(plan),func(i int){
  span:=plan[i]

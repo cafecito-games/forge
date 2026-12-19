@@ -90,15 +90,6 @@ func (q *Query0) Close() {
 }
 
 func (q *Query0) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query0) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -140,6 +131,7 @@ func (q *Query0) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -153,6 +145,9 @@ func (q *Query0) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -177,11 +172,11 @@ type Range0 struct {
 func (f *Filter0) Ranges(size int, dispatch RangeDispatch, visit func(int, Range0), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -276,15 +271,6 @@ func (q *Query1[A]) Close() {
 }
 
 func (q *Query1[A]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query1[A]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -321,6 +307,7 @@ func (q *Query1[A]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -334,6 +321,9 @@ func (q *Query1[A]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -366,11 +356,11 @@ func (r *Range1[A]) Get() *A {
 func (f *Filter1[A]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range1[A]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -464,15 +454,6 @@ func (q *Query2[A, B]) Close() {
 }
 
 func (q *Query2[A, B]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query2[A, B]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -509,6 +490,7 @@ func (q *Query2[A, B]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -522,6 +504,9 @@ func (q *Query2[A, B]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -557,11 +542,11 @@ func (r *Range2[A, B]) Get() (*A, *B) {
 func (f *Filter2[A, B]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range2[A, B]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -666,15 +651,6 @@ func (q *Query3[A, B, C]) Close() {
 }
 
 func (q *Query3[A, B, C]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query3[A, B, C]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -711,6 +687,7 @@ func (q *Query3[A, B, C]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -724,6 +701,9 @@ func (q *Query3[A, B, C]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -762,11 +742,11 @@ func (r *Range3[A, B, C]) Get() (*A, *B, *C) {
 func (f *Filter3[A, B, C]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range3[A, B, C]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -876,15 +856,6 @@ func (q *Query4[A, B, C, D]) Close() {
 }
 
 func (q *Query4[A, B, C, D]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query4[A, B, C, D]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -921,6 +892,7 @@ func (q *Query4[A, B, C, D]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -934,6 +906,9 @@ func (q *Query4[A, B, C, D]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -975,11 +950,11 @@ func (r *Range4[A, B, C, D]) Get() (*A, *B, *C, *D) {
 func (f *Filter4[A, B, C, D]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range4[A, B, C, D]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -1094,15 +1069,6 @@ func (q *Query5[A, B, C, D, E]) Close() {
 }
 
 func (q *Query5[A, B, C, D, E]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query5[A, B, C, D, E]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -1139,6 +1105,7 @@ func (q *Query5[A, B, C, D, E]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -1152,6 +1119,9 @@ func (q *Query5[A, B, C, D, E]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -1196,11 +1166,11 @@ func (r *Range5[A, B, C, D, E]) Get() (*A, *B, *C, *D, *E) {
 func (f *Filter5[A, B, C, D, E]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range5[A, B, C, D, E]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -1320,15 +1290,6 @@ func (q *Query6[A, B, C, D, E, F]) Close() {
 }
 
 func (q *Query6[A, B, C, D, E, F]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query6[A, B, C, D, E, F]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -1365,6 +1326,7 @@ func (q *Query6[A, B, C, D, E, F]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -1378,6 +1340,9 @@ func (q *Query6[A, B, C, D, E, F]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -1425,11 +1390,11 @@ func (r *Range6[A, B, C, D, E, F]) Get() (*A, *B, *C, *D, *E, *F) {
 func (f *Filter6[A, B, C, D, E, F]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range6[A, B, C, D, E, F]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -1554,15 +1519,6 @@ func (q *Query7[A, B, C, D, E, F, G]) Close() {
 }
 
 func (q *Query7[A, B, C, D, E, F, G]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query7[A, B, C, D, E, F, G]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -1599,6 +1555,7 @@ func (q *Query7[A, B, C, D, E, F, G]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -1612,6 +1569,9 @@ func (q *Query7[A, B, C, D, E, F, G]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -1662,11 +1622,11 @@ func (r *Range7[A, B, C, D, E, F, G]) Get() (*A, *B, *C, *D, *E, *F, *G) {
 func (f *Filter7[A, B, C, D, E, F, G]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range7[A, B, C, D, E, F, G]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]
@@ -1796,15 +1756,6 @@ func (q *Query8[A, B, C, D, E, F, G, H]) Close() {
 }
 
 func (q *Query8[A, B, C, D, E, F, G, H]) nextTableOrArchetype() bool {
-	if q.advanceTable() {
-		return true
-	}
-	q.Close()
-	return false
-}
-
-// advanceTable leaves the lock with the caller even after exhaustion.
-func (q *Query8[A, B, C, D, E, F, G, H]) advanceTable() bool {
 	if q.cache != nil {
 		return q.nextTable(q.cache.tables.tables)
 	}
@@ -1841,6 +1792,7 @@ func (q *Query8[A, B, C, D, E, F, G, H]) nextArchetype() bool {
 			return true
 		}
 	}
+	q.Close()
 	return false
 }
 
@@ -1854,6 +1806,9 @@ func (q *Query8[A, B, C, D, E, F, G, H]) nextTable(tables []tableID) bool {
 		}
 		q.setTable(q.cursor.table, table)
 		return true
+	}
+	if q.cache != nil {
+		q.Close()
 	}
 	return false
 }
@@ -1907,11 +1862,11 @@ func (r *Range8[A, B, C, D, E, F, G, H]) Get() (*A, *B, *C, *D, *E, *F, *G, *H) 
 func (f *Filter8[A, B, C, D, E, F, G, H]) Ranges(size int, dispatch RangeDispatch, visit func(int, Range8[A, B, C, D, E, F, G, H]), rel ...Relation) {
 	q := f.Query(rel...)
 	defer q.Close()
-	plan := planRanges(size, func() *table {
-		if q.advanceTable() {
-			return q.table
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
 		}
-		return nil
+		return q.table
 	})
 	dispatch(len(plan), func(i int) {
 		span := plan[i]

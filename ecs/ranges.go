@@ -14,12 +14,19 @@ type rowSpan struct {
 	start, end int
 }
 
-func planRanges(size int, next func() *table) []rowSpan {
+func planRanges(size, remaining int, next func() *table) []rowSpan {
 	if size <= 0 {
 		panic("range size must be positive")
 	}
-	var plan []rowSpan
-	for t := next(); t != nil; t = next() {
+	// Use the count to preallocate for a large table and stop before
+	// NextTable would close the query. The owner releases it after dispatch.
+	if remaining == 0 {
+		return nil
+	}
+	plan := make([]rowSpan, 0, 1+(remaining-1)/size)
+	for remaining > 0 {
+		t := next()
+		remaining -= int(t.len)
 		for start := 0; start < int(t.len); {
 			end := start + min(size, int(t.len)-start)
 			plan = append(plan, rowSpan{t, start, end})
