@@ -4,8 +4,6 @@
 
 ### Added
 
-- Collect committed entity handles in spawn order with Layout.AppendBatchFn using a reusable slice.
-
 ### Changed
 
 ### Fixed
@@ -13,6 +11,12 @@
 ### Performance
 
 ### Breaking Changes
+
+## [v0.4.0](https://github.com/cafecito-games/forge/releases/tag/v0.4.0) - 2026-12-19
+
+### Added
+
+- Collect committed entity handles in spawn order with Layout.AppendBatchFn using a reusable slice.
 
 ## [v0.3.0](https://github.com/cafecito-games/forge/releases/tag/v0.3.0) - 2026-12-19
 
