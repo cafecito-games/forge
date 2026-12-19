@@ -148,18 +148,28 @@ func (f *Filter{{.}}{{$genericsShort}}) Unregister() {
 // Relation targets provided here are added to those specified with [Filter{{.}}.Relations].
 // Relation components must be in the filter's parameters or added via [Filter{{.}}.With] beforehand.
 func (f *Filter{{.}}{{$genericsShort}}) Query(rel ...Relation) Query{{.}}{{$genericsShort}} {
-	relations := relationSlice(rel).ToRelations(f.world, &f.filter.mask, f.ids, f.relations[:f.numRelations], true)
+	var targets queryTargets
+	fixed := f.relations[:f.numRelations]
+	if f.filter.cache != maxCacheID {
+		fixed = nil // Already applied at registration.
+	}
+	if len(rel) == 1 && len(fixed) == 0 {
+		targets.single[0] = rel[0].resolve(f.world, &f.filter.mask, f.ids)
+		targets.inline = true
+	} else {
+		targets.many = relationSlice(rel).ToRelations(f.world, &f.filter.mask, f.ids, fixed, true)
+	}
 
-	var start uint8
 	var cache *cacheEntry
 	var rareComp uint8
 	if f.filter.cache != maxCacheID {
-		start = f.numRelations
 		cache = f.world.storage.getRegisteredFilter(f.filter.cache)
- if cache == nil || cache.filter != &f.filter { panic("invalid cached filter") }
-		if start == 0 && len(relations) > 0 {
+		if cache == nil || cache.filter != &f.filter {
+			panic("invalid cached filter")
+		}
+		if f.numRelations == 0 && len(rel) > 0 {
 			// Use the per-archetype target index when it avoids a long table scan.
-			comp := relations[0].component.id
+			comp := targets.slice()[0].component.id
 			if len(cache.tables.tables) > 4*len(f.world.storage.componentIndex[comp]) {
 				cache = nil
 				rareComp = comp
@@ -180,7 +190,7 @@ func (f *Filter{{.}}{{$genericsShort}}) Query(rel ...Relation) Query{{.}}{{$gene
 	return Query{{.}}{{$genericsShort}}{
 		world:      f.world,
 		filter:     &f.filter,
-		relations:  relations[start:],
+		targets:    targets,
 		cache:      cache,
 		lock:       f.world.lockSafe(),
 		components: f.components,

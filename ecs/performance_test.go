@@ -9,7 +9,7 @@ import (
 func BenchmarkBatchTargets(b *testing.B) {
 	for _, n := range []int{4, 1024} {
 		for _, mode := range []string{"scan", "cache", "fixed"} {
-			for count := 0; count <= 2; count++ {
+			for count := range 3 {
 				if mode == "fixed" && count == 0 {
 					continue
 				}

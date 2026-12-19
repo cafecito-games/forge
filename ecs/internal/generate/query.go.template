@@ -44,7 +44,7 @@ type Query{{.}}{{$generics}} struct {
 	columnPtr{{.}}  unsafe.Pointer
 	itemSize{{.}}   uintptr
 	{{- end}}
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -80,15 +80,15 @@ func (q *Query{{.}}{{$genericsShort}}) Count() int {
  q.cursor.checkQueryNext()
 	if q.cache == nil {
 		{{if . -}}
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 		{{- else -}}
 		if q.hasRareComp {
-			return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+			return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 		}
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.allArchetypes)
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.allArchetypes)
 		{{- end}}
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -108,15 +108,15 @@ func (q *Query{{.}}{{$genericsShort}}) EntityAt(index int) Entity {
  q.cursor.checkQueryNext()
 	if q.cache == nil {
 		{{if . -}}
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 		{{- else -}}
 		if q.hasRareComp {
-			return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+			return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 		}
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.allArchetypes, uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.allArchetypes, uint32(index))
 		{{- end}}
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -180,7 +180,7 @@ func (q *Query{{.}}{{$genericsShort}}) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -195,7 +195,7 @@ func (q *Query{{.}}{{$genericsShort}}) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)

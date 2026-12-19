@@ -22,7 +22,7 @@ type Query0 struct {
 	filter      *filter
 	table       *table
 	cache       *cacheEntry
-	relations   []relationID
+	targets     queryTargets
 	tables      []tableID
 	components  []*componentStorage
 	cursor      cursor
@@ -43,11 +43,11 @@ func (q *Query0) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		if q.hasRareComp {
-			return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+			return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 		}
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.allArchetypes)
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.allArchetypes)
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -65,11 +65,11 @@ func (q *Query0) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
 		if q.hasRareComp {
-			return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+			return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 		}
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.allArchetypes, uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.allArchetypes, uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -124,7 +124,7 @@ func (q *Query0) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -139,7 +139,7 @@ func (q *Query0) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -172,7 +172,7 @@ type Query1[A any] struct {
 	columnA    *column
 	columnPtrA unsafe.Pointer
 	itemSizeA  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -200,9 +200,9 @@ func (q *Query1[A]) GetRelation(index int) Entity {
 func (q *Query1[A]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -219,9 +219,9 @@ func (q *Query1[A]) Count() int {
 func (q *Query1[A]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -274,7 +274,7 @@ func (q *Query1[A]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -289,7 +289,7 @@ func (q *Query1[A]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -326,7 +326,7 @@ type Query2[A any, B any] struct {
 	columnB    *column
 	columnPtrB unsafe.Pointer
 	itemSizeB  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -352,9 +352,9 @@ func (q *Query2[A, B]) GetRelation(index int) Entity {
 func (q *Query2[A, B]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -369,9 +369,9 @@ func (q *Query2[A, B]) Count() int {
 func (q *Query2[A, B]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -427,7 +427,7 @@ func (q *Query2[A, B]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -442,7 +442,7 @@ func (q *Query2[A, B]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -487,7 +487,7 @@ type Query3[A any, B any, C any] struct {
 	columnC    *column
 	columnPtrC unsafe.Pointer
 	itemSizeC  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -515,9 +515,9 @@ func (q *Query3[A, B, C]) GetRelation(index int) Entity {
 func (q *Query3[A, B, C]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -534,9 +534,9 @@ func (q *Query3[A, B, C]) Count() int {
 func (q *Query3[A, B, C]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -595,7 +595,7 @@ func (q *Query3[A, B, C]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -610,7 +610,7 @@ func (q *Query3[A, B, C]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -661,7 +661,7 @@ type Query4[A any, B any, C any, D any] struct {
 	columnD    *column
 	columnPtrD unsafe.Pointer
 	itemSizeD  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -689,9 +689,9 @@ func (q *Query4[A, B, C, D]) GetRelation(index int) Entity {
 func (q *Query4[A, B, C, D]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -708,9 +708,9 @@ func (q *Query4[A, B, C, D]) Count() int {
 func (q *Query4[A, B, C, D]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -772,7 +772,7 @@ func (q *Query4[A, B, C, D]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -787,7 +787,7 @@ func (q *Query4[A, B, C, D]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -844,7 +844,7 @@ type Query5[A any, B any, C any, D any, E any] struct {
 	columnE    *column
 	columnPtrE unsafe.Pointer
 	itemSizeE  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -872,9 +872,9 @@ func (q *Query5[A, B, C, D, E]) GetRelation(index int) Entity {
 func (q *Query5[A, B, C, D, E]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -891,9 +891,9 @@ func (q *Query5[A, B, C, D, E]) Count() int {
 func (q *Query5[A, B, C, D, E]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -958,7 +958,7 @@ func (q *Query5[A, B, C, D, E]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -973,7 +973,7 @@ func (q *Query5[A, B, C, D, E]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -1036,7 +1036,7 @@ type Query6[A any, B any, C any, D any, E any, F any] struct {
 	columnF    *column
 	columnPtrF unsafe.Pointer
 	itemSizeF  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -1064,9 +1064,9 @@ func (q *Query6[A, B, C, D, E, F]) GetRelation(index int) Entity {
 func (q *Query6[A, B, C, D, E, F]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -1083,9 +1083,9 @@ func (q *Query6[A, B, C, D, E, F]) Count() int {
 func (q *Query6[A, B, C, D, E, F]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -1153,7 +1153,7 @@ func (q *Query6[A, B, C, D, E, F]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -1168,7 +1168,7 @@ func (q *Query6[A, B, C, D, E, F]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -1237,7 +1237,7 @@ type Query7[A any, B any, C any, D any, E any, F any, G any] struct {
 	columnG    *column
 	columnPtrG unsafe.Pointer
 	itemSizeG  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -1265,9 +1265,9 @@ func (q *Query7[A, B, C, D, E, F, G]) GetRelation(index int) Entity {
 func (q *Query7[A, B, C, D, E, F, G]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -1284,9 +1284,9 @@ func (q *Query7[A, B, C, D, E, F, G]) Count() int {
 func (q *Query7[A, B, C, D, E, F, G]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -1357,7 +1357,7 @@ func (q *Query7[A, B, C, D, E, F, G]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -1372,7 +1372,7 @@ func (q *Query7[A, B, C, D, E, F, G]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)
@@ -1447,7 +1447,7 @@ type Query8[A any, B any, C any, D any, E any, F any, G any, H any] struct {
 	columnH    *column
 	columnPtrH unsafe.Pointer
 	itemSizeH  uintptr
-	relations  []relationID
+	targets    queryTargets
 	tables     []tableID
 	components []*componentStorage
 	cursor     cursor
@@ -1475,9 +1475,9 @@ func (q *Query8[A, B, C, D, E, F, G, H]) GetRelation(index int) Entity {
 func (q *Query8[A, B, C, D, E, F, G, H]) Count() int {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return countQuery(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp])
+		return countQuery(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp])
 	}
-	return countQueryCache(&q.world.storage, q.cache, q.relations)
+	return countQueryCache(&q.world.storage, q.cache, q.targets.slice())
 }
 
 // EntityAt returns the entity at a given index.
@@ -1494,9 +1494,9 @@ func (q *Query8[A, B, C, D, E, F, G, H]) Count() int {
 func (q *Query8[A, B, C, D, E, F, G, H]) EntityAt(index int) Entity {
 	q.cursor.checkQueryNext()
 	if q.cache == nil {
-		return entityAt(&q.world.storage, q.filter, q.relations, q.world.storage.componentIndex[q.rareComp], uint32(index))
+		return entityAt(&q.world.storage, q.filter, q.targets.slice(), q.world.storage.componentIndex[q.rareComp], uint32(index))
 	}
-	return entityAtCache(&q.world.storage, q.cache, q.relations, uint32(index))
+	return entityAtCache(&q.world.storage, q.cache, q.targets.slice(), uint32(index))
 }
 
 // Close closes the Query and unlocks the world.
@@ -1570,7 +1570,7 @@ func (q *Query8[A, B, C, D, E, F, G, H]) nextArchetype() bool {
 			continue
 		}
 
-		q.tables = archetype.GetTables(q.relations)
+		q.tables = archetype.GetTables(q.targets.slice())
 		q.cursor.table = -1
 		if q.nextTable(q.tables) {
 			return true
@@ -1585,7 +1585,7 @@ func (q *Query8[A, B, C, D, E, F, G, H]) nextTable(tables []tableID) bool {
 	for q.cursor.table < maxTableIndex {
 		q.cursor.table++
 		table := &q.world.storage.tables[tables[q.cursor.table]]
-		if table.len == 0 || !table.Matches(q.relations) {
+		if table.len == 0 || !table.Matches(q.targets.slice()) {
 			continue
 		}
 		q.setTable(q.cursor.table, table)

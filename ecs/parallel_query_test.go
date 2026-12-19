@@ -62,3 +62,23 @@ func TestQueryDiagnostics(t *testing.T) {
 	expectPanics(t, func() { u.Count() })
 	expectPanics(t, func() { u.EntityAt(0) })
 }
+
+func TestOverlappingTargets(t *testing.T) {
+	w := NewWorld(8, 1)
+	m := NewMap2[ChildOf, ChildOf2](w)
+	a, b := w.NewEntity(), w.NewEntity()
+	x := m.NewEntity(&ChildOf{}, &ChildOf2{}, RelIdx(0, a), RelIdx(1, b))
+	y := m.NewEntity(&ChildOf{}, &ChildOf2{}, RelIdx(0, b), RelIdx(1, a))
+	f := NewFilter2[ChildOf, ChildOf2](w).Register()
+	q := f.Query(RelIdx(0, a))
+	r := f.Query(RelIdx(0, b))
+	both := f.Query(RelIdx(0, a), RelIdx(1, b))
+	f.Unregister()
+	expectEqual(t, x, q.EntityAt(0))
+	expectEqual(t, y, r.EntityAt(0))
+	expectEqual(t, x, both.EntityAt(0))
+	q.Close()
+	r.Close()
+	both.Close()
+	expectFalse(t, w.IsLocked())
+}

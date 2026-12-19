@@ -133,14 +133,7 @@ func (r relationSlice) toRelationsSlowPath(world *World, mask *bitMask, ids []ID
 	}
 	// Fast special case for a single relation (20% speedup)
 	if len(r) == 1 {
-		rel := r[0]
-		id := rel.id(ids, world)
-		world.storage.checkRelationTarget(rel.targetEntity())
-		world.storage.checkRelationComponent(id)
-		if !mask.Get(id.id) {
-			panic(fmt.Sprintf("requested relation component with ID %d was not specified in the filter or map", id.id))
-		}
-		return append(out, relationID{target: rel.target, component: id})
+		return append(out, r[0].resolve(world, mask, ids))
 	}
 	// Slower with loop for more than one relation
 	for _, rel := range r {
@@ -187,4 +180,30 @@ func (r relationEntities) ToRelation(world *World, id ID, out []relationID) []re
 		out = append(out, relationID{target: rel, component: id})
 	}
 	return out
+}
+
+func (rel Relation) resolve(world *World, mask *bitMask, ids []ID) relationID {
+
+	id := rel.id(ids, world)
+	world.storage.checkRelationTarget(rel.targetEntity())
+	world.storage.checkRelationComponent(id)
+	if !mask.Get(id.id) {
+		panic(fmt.Sprintf("requested relation component with ID %d was not specified in the filter or map", id.id))
+	}
+	return relationID{target: rel.target, component: id}
+}
+
+// queryTargets stores a single dynamic target by value. Build the slice only
+// on the final receiver, since queries are returned by value.
+type queryTargets struct {
+	many   []relationID
+	single [1]relationID
+	inline bool
+}
+
+func (t *queryTargets) slice() []relationID {
+	if t.inline {
+		return t.single[:]
+	}
+	return t.many
 }
