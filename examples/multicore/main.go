@@ -98,4 +98,6 @@ func main() {
 		panic("missing changes")
 	}
 	fmt.Println("changed", len(events))
+	movers := followers(w, []int{20, 10})
+	fmt.Println("movement order", movers.tick(10, 1, d.dispatch, nil))
 }
