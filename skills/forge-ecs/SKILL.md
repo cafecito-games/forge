@@ -75,6 +75,8 @@ func main() {
 - If using change trackers, mark direct pointer writes with `tracker.Mark(e)`
   or use `tracker.Edit`. Keep a cursor per consumer, rebuild the snapshot on
   incomplete history and advance the cursor only after successful processing.
+  For worker output, call `MarkBatch` on the owner after joining. Duplicates
+  consume history. Coalesce by full handle only for final-state consumers.
 - For parallel work, finish configuration first. Share a configured filter,
   give each worker its own query and partition conflicting reads and writes,
   including shared data behind slices and pointers. Join workers before changing

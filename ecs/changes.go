@@ -187,3 +187,27 @@ func (l *changeLog) firstCollision(e Entity) bool {
 	l.collisions[e] = struct{}{}
 	return true
 }
+
+// MarkBatch records entities in order, including duplicates, like successive
+// calls to Mark. Serialize with all tracker operations after workers join.
+// A dead entity or missing component panics after recording the valid prefix.
+// An empty batch is a no-op unless the tracker is closed, which always panics.
+func (t *ChangeTracker[T]) MarkBatch(entities []Entity) {
+	log := t.log
+	if log.ring == nil {
+		panic("change tracker closed")
+	}
+	// Wrap by comparison inside the batch instead of dividing for each event.
+	slot := int(log.cursor.next % uint64(len(log.ring)))
+	for _, e := range entities {
+		if !t.mapper.Has(e) {
+			panic("cannot mark a missing component")
+		}
+		log.ring[slot] = e
+		log.cursor.next++
+		slot++
+		if slot == len(log.ring) {
+			slot = 0
+		}
+	}
+}

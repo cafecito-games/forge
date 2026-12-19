@@ -87,4 +87,15 @@ func main() {
 		}
 		fmt.Println(i, candidates[i])
 	}
+
+	tracker := ecs.NewChangeTracker[subject](w, 16)
+	defer tracker.Close()
+	start := tracker.Cursor()
+	var changes dirty
+	changes.update(ecs.NewFilter1[subject](w), tracker, d.dispatch)
+	events, _, ok := tracker.Since(start, nil)
+	if !ok || len(events) != 2 {
+		panic("missing changes")
+	}
+	fmt.Println("changed", len(events))
 }

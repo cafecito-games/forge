@@ -198,3 +198,16 @@ the same tracker. Prefer Since for mostly distinct changes or cheap consumers.
 
 Forge indexes component change logs by type. These internal subscriptions
 do not count toward Stats().Observers. Relation targets still use an observer.
+
+## Batched change marks
+
+After workers join, call `tracker.MarkBatch(handles)` on the owner before
+removing entities. This records each handle in order, including duplicates.
+An empty batch is valid on an open tracker. A closed tracker panics. A dead
+handle or missing component panics after recording the valid prefix.
+
+`SinceUnique` reduces output, but repeated marks still consume history.
+For final-state consumers that never sample within the phase, merge worker
+slices in partition order and keep the first occurrence of each full handle
+per tracker. Skip that work for disjoint, single-emission rows. Rebuild the
+consumer baseline when history overflows. See `examples/multicore/dirty.go`.

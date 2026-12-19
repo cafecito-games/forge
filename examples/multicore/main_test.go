@@ -73,3 +73,27 @@ func TestNested(t *testing.T) {
 		t.Fatal("lost work")
 	}
 }
+
+func TestDirty(t *testing.T) {
+	w := ecs.NewWorld()
+	m := ecs.NewMap1[subject](w)
+	a, b := m.NewEntity(&subject{}), m.NewEntity(&subject{})
+	tr := ecs.NewChangeTracker[subject](w, 2)
+	cursor := tr.Cursor()
+	d := dirty{local: buffers[ecs.Entity]{{b, b}, {a, b}}}
+	tr.MarkBatch(d.unique())
+	events, _, ok := tr.Since(cursor, nil)
+	if !ok || len(events) != 2 || events[0].Entity != b || events[1].Entity != a {
+		t.Fatal(events)
+	}
+	w.RemoveEntity(a)
+	next := m.NewEntity(&subject{})
+	d.local[0] = append(d.local[0], next)
+	if got := d.unique(); len(got) != 3 || got[1] != next || got[2] != a {
+		t.Fatal("generation lost")
+	}
+	d.local.reset(1)
+	if len(d.unique()) != 0 {
+		t.Fatal("retained dirty handles")
+	}
+}
