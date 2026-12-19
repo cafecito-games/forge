@@ -150,3 +150,79 @@ func FuzzLifecycle(f *testing.F) {
 		}
 	})
 }
+
+func TestRestoreRecyclingOrder(t *testing.T) {
+	w := NewWorld()
+	a, b, c := w.NewEntity(), w.NewEntity(), w.NewEntity()
+	w.RemoveEntity(a)
+	a = w.NewEntity()
+	w.RemoveEntity(c)
+	w.RemoveEntity(b)
+	dump := w.Unsafe().DumpEntities()
+	restored := NewWorld()
+	restored.Unsafe().LoadEntities(&dump)
+	expectTrue(t, restored.Alive(a))
+	for range 3 {
+		expectEqual(t, w.NewEntity(), restored.NewEntity())
+	}
+	restored.Reset()
+	restored.Unsafe().LoadEntities(&dump)
+	expectTrue(t, restored.Alive(a))
+}
+
+func FuzzEntityDump(f *testing.F) {
+	f.Add([]byte{0, 0, 2, 3}, uint32(0), uint32(0))
+	f.Add([]byte{0, 0, 2, 2}, uint32(3), uint32(2))
+	f.Add([]byte{0, 0, 2, 3}, ^uint32(0), ^uint32(0))
+	f.Fuzz(func(t *testing.T, raw []byte, next, available uint32) {
+		if len(raw) > 64 {
+			return
+		}
+		d := EntityDump{Next: next, Available: available}
+		for i, v := range raw {
+			e := Entity{entityID(v), uint32(i)}
+			if i < reservedEntities {
+				e = Entity{entityID(i), ^uint32(0)}
+			} else if int(v) == i {
+				d.Alive = append(d.Alive, uint32(i))
+			}
+			d.Entities = append(d.Entities, e)
+		}
+		w := NewWorld(4)
+		before := w.Unsafe().DumpEntities()
+		if rejectedDump(w, &d) {
+			if !reflect.DeepEqual(before, w.Unsafe().DumpEntities()) {
+				t.Fatal("partial load")
+			}
+			return
+		}
+		if len(raw) == 0 {
+			return
+		}
+		got := w.Unsafe().DumpEntities()
+		if !reflect.DeepEqual(got.Entities, d.Entities) || got.Available != available || got.Next != next || len(got.Alive) != len(d.Alive) {
+			t.Fatal("incorrect restore")
+		}
+		seen := map[uint32]bool{}
+		for range available {
+			e := w.NewEntity()
+			if e.ID() < reservedEntities || int(e.ID()) >= len(raw) || seen[e.ID()] || raw[e.ID()] == byte(e.ID()) {
+				t.Fatal("invalid recycling")
+			}
+			seen[e.ID()] = true
+		}
+	})
+}
+
+func rejectedDump(w *World, d *EntityDump) (rejected bool) {
+	defer func() {
+		if err := recover(); err != nil {
+			if _, ok := err.(string); !ok {
+				panic(err)
+			}
+			rejected = true
+		}
+	}()
+	w.Unsafe().LoadEntities(d)
+	return false
+}
