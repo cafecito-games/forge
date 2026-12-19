@@ -41,7 +41,7 @@ params:
       index: content
   navbar:
     displayTitle: true
-    displayLogo: false
+    displayLogo: true
 
 markup:
   goldmark:
