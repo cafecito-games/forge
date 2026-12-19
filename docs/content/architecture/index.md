@@ -63,7 +63,13 @@ When the world reuses an ID, the new entity receives the updated generation.
 This lets {{< api ecs World.Alive >}} reject references to the removed entity.
 
 {{< api ecs World.Reset >}} clears the index back to its reserved entries.
-Discard stored entities across resets because a new entity can receive the same ID and generation.
+The backing array retains the previous generations, even across several resets with smaller populations.
+As each slot is reused, Forge increments its saved generation before installing the new entity.
+This keeps reset independent of the number of entity index entries and requires no second generation array.
+Reserved and free slots have an invalid table ID and always fail the liveness check.
+
+A generation is an unsigned 32-bit counter. After 2³² increments for one slot, an old handle can match again.
+Loading a saved world also replaces generation history intentionally. See [restoring entities](../unsafe#restoring-entities).
 
 ## Performance
 

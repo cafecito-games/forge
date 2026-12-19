@@ -51,6 +51,18 @@ Components can be added and removed using methods of {{< api ecs Unsafe >}}:
 
 {{< code-func unsafe_test.go TestUnsafeComponents >}}
 
+## Restoring entities
+
+Use `world.Unsafe().DumpEntities()` to save entity IDs, generations, live order and the recycling list.
+Load the dump into a fresh or reset world with `world.Unsafe().LoadEntities(&dump)`, then restore components separately.
+This deliberately restores saved handles, including relation targets. Discard handles from unrelated snapshots.
+An empty dump is valid. Inconsistent counts, invalid reserved entries, duplicate IDs and broken free lists
+cause a panic before the world changes.
+
+The JSON representation of an entity must contain exactly two unsigned 32-bit integers in an array.
+The binary format uses exactly eight bytes, with the ID followed by the generation in big-endian order.
+Decoding errors leave the receiver unchanged. Decoding a handle does not establish that it is alive.
+
 ## Limitations
 
 Besides not being type-safe (i.e. you can cast to anything without an immediate error), the unsafe API has a few limitations:

@@ -23,7 +23,9 @@ For systematic simulations, it is possible to reset a populated world for reuse:
 
 {{< code-func concepts_test.go TestWorldReset >}}
 
-Discard stored entities when resetting a world. New entities can reuse both the ID and the generation of an old entity.
+Reset invalidates the world's entities. A reused ID gets a new generation, so old handles stay dead.
+Keep the handles returned by creation methods and avoid assuming that generations start at zero after reset.
+Generation wraparound and explicit snapshot restoration are exceptions. See [entity recycling](../architecture#entity-recycling-and-generations).
 
 ## Entities
 

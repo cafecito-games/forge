@@ -7,6 +7,12 @@ The Go module is now `github.com/cafecito-games/forge`. The build tags are `forg
 
 ### Bugfixes
 
+- Keep open queries usable across filter registration and removal. Recycle cache and observer IDs and release references on reset.
+- Keep stale handles dead after repopulation and reject reserved and free slots. Stop assuming generation zero after reset. Explicit snapshot loading restores the saved generations.
+- Reject invalid entity dumps before modifying the world and require exactly two unsigned 32-bit integers in entity JSON.
+- Read query lock state atomically, reject `Shrink` during iteration and remove freed tables from all relation and filter indexes.
+- Diagnose closed query access more consistently in `forge_debug`. Finish reads before closing the query.
+
 - Check entity IDs after `World.Reset` and reject dead entities before copying them (adapted from [#520](https://github.com/mlange-42/ark/pull/520) by [peterpothmann](https://github.com/peterpothmann))
 - Avoid computing pointers past the end of component columns during clearing and copying
 
@@ -15,6 +21,10 @@ The Go module is now `github.com/cafecito-games/forge`. The build tags are `forg
 - Explain how component type aliases affect queries ([#512](https://github.com/mlange-42/ark/issues/512))
 
 ### Performance
+
+- Use dense cache slots and narrow large cached batches by dynamic relation targets, including batches with fixed targets.
+- Keep a single dynamic target in the query, derive component strides from their types and write entity values directly.
+- Remove relation tables from their own target lists without scanning unrelated targets.
 
 - Store entity generations in the entity index and reuse removed entries for recycling ([#523](https://github.com/mlange-42/ark/pull/523) by [peterpothmann](https://github.com/peterpothmann))
 - Use the relation target index when a cached query would scan many tables ([#464](https://github.com/mlange-42/ark/issues/464))

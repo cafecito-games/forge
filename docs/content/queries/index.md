@@ -116,18 +116,23 @@ To prevent this slowdown, filters can be registered to the world's filter cache 
 
 {{< code-func queries_test.go TestQueriesCached >}}
 
-For registered filters, a list of matching archetypes is cached internally.
-Thus, no filter evaluations are required during iteration.
-Instead, filters are only evaluated when a new archetype is created.
+Registration caches the matching tables. When a query or batch supplies a relation target,
+Forge can narrow a large set of tables using the relation index.
+A batch still checks targets fixed at registration. Do not depend on table traversal order.
 
 When a registered filter is not required anymore, it can be unregistered with
 {{< api ecs Filter2.Unregister >}}.
-However, this is rarely required as (registered) filters are usually used over an entire game session or simulation run.
+Registration and unregistration on the same goroutine leave open queries usable, even when a query's own filter is unregistered.
+Finish iteration or call `Close` before changing the world's structure, including calling `Shrink`.
+A deferred `Close` is safe after iteration. With `forge_debug`, trying to count, access or iterate a closed query panics.
 
 ## Parallel queries
 
 Forge in general is not thread-safe (see chapter [Design](../design/), section [Limitations](../design#limitations)).
-However, it is possible to execute queries in parallel.
+Separate goroutines can create independent queries from a shared, configured filter and check `World.IsLocked`.
+Each query belongs to one goroutine. Keep the filter and registry unchanged until all readers have finished.
+This includes avoiding registration, unregistration, batch creation and structural changes during parallel reads.
+The lock check is a snapshot and cannot synchronize writers.
 This is especially useful for two scenarios:
 
 1. Parallel execution of logic/systems that handle distinct sets of entities.
