@@ -9,6 +9,7 @@ import (
 
 // World is the central type holding entity and component data, as well as resources.
 type World struct {
+	trackers  map[*changeLog]struct{}
 	stats     *stats.World // World statistics, for re-use
 	resources Resources    // Registered resources
 	storage   storage      // The world's storage
@@ -233,6 +234,7 @@ func (w *World) Event(tp EventType) Event {
 
 // Reset removes all entities and resources from the world,
 // and un-registers all cached filters and observers.
+// Change trackers resume automatically with empty histories and new cursors.
 //
 // Old handles stay dead when IDs are reused, until a 32-bit generation wraps.
 // [Unsafe.LoadEntities] intentionally restores saved generations instead.
@@ -247,6 +249,9 @@ func (w *World) Reset() {
 
 	w.storage.Reset()
 	w.resources.reset()
+	for tracker := range w.trackers {
+		tracker.reset(w)
+	}
 }
 
 // Stats reports statistics for inspecting the World.

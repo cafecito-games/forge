@@ -5,6 +5,7 @@
 ### Added
 
 - Build reusable spawn layouts with typed slots to initialize wide component sets before creation observers run.
+- Track component changes with bounded history, explicit write marks and independent reader cursors.
 
 ### Changed
 
