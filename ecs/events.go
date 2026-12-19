@@ -109,6 +109,7 @@ func (e Event) Emit(entity Entity) {
 
 // observerManager manages observers and distributes events.
 type observerManager struct {
+	changes      *changeIndex
 	observers    [][]*observerData     // Observers per event type
 	hasObservers []bool                // Presence of any observers per event type
 	allComps     []bitMask             // Union of all observed components per event type
@@ -238,6 +239,9 @@ func (m *observerManager) RemoveObserver(o *Observer) {
 	observers[last] = nil
 	m.observers[o.event] = observers[:last]
 	m.hasObservers[o.event] = last > 0
+	if m.changes != nil {
+		m.syncTrackerEvents()
+	}
 	m.totalCount--
 
 	var allWith bitMask
@@ -289,6 +293,9 @@ func (m *observerManager) FireCreateEntityIfHas(e Entity, mask *bitMask) {
 }
 
 func (m *observerManager) fireCreateEntity(e Entity, mask *bitMask) {
+	if m.changes != nil {
+		m.changes.record(mask, nil, e, nil, 0, 0)
+	}
 	if !m.anyWith(OnCreateEntity, mask) {
 		return
 	}
@@ -301,6 +308,9 @@ func (m *observerManager) fireCreateEntity(e Entity, mask *bitMask) {
 }
 
 func (m *observerManager) FireCreateEntityBatch(table *table, start int, mask *bitMask) {
+	if m.changes != nil {
+		m.changes.record(mask, nil, Entity{}, table, start, table.Len())
+	}
 	if !m.anyWith(OnCreateEntity, mask) {
 		return
 	}
@@ -350,6 +360,9 @@ func (m *observerManager) FireCreateEntityRelBatch(table *table, start int, mask
 }
 
 func (m *observerManager) FireRemoveEntity(e Entity, mask *bitMask) {
+	if m.changes != nil {
+		m.changes.record(mask, nil, e, nil, 0, 0)
+	}
 	if !m.anyWith(OnRemoveEntity, mask) {
 		return
 	}
@@ -362,6 +375,9 @@ func (m *observerManager) FireRemoveEntity(e Entity, mask *bitMask) {
 }
 
 func (m *observerManager) FireRemoveEntityBatch(table *table, mask *bitMask) {
+	if m.changes != nil {
+		m.changes.record(mask, nil, Entity{}, table, 0, table.Len())
+	}
 	if !m.anyWith(OnRemoveEntity, mask) {
 		return
 	}
@@ -411,6 +427,9 @@ func (m *observerManager) FireAddIfHas(evt EventType, e Entity, oldMask *bitMask
 }
 
 func (m *observerManager) fireAdd(evt EventType, e Entity, oldMask *bitMask, newMask *bitMask) {
+	if m.changes != nil && evt == OnAddComponents {
+		m.changes.record(newMask, oldMask, e, nil, 0, 0)
+	}
 	if !m.anyNoComps[evt] &&
 		(!m.allComps[evt].ContainsAny(newMask) || oldMask.Contains(&m.allComps[evt])) {
 		return
@@ -430,6 +449,9 @@ func (m *observerManager) fireAdd(evt EventType, e Entity, oldMask *bitMask, new
 }
 
 func (m *observerManager) FireAddBatch(evt EventType, table *table, start, end uint32, oldMask *bitMask, newMask *bitMask) {
+	if m.changes != nil && evt == OnAddComponents {
+		m.changes.record(newMask, oldMask, Entity{}, table, int(start), int(end))
+	}
 	if !m.anyNoComps[evt] &&
 		(!m.allComps[evt].ContainsAny(newMask) || oldMask.Contains(&m.allComps[evt])) {
 		return
@@ -451,6 +473,9 @@ func (m *observerManager) FireAddBatch(evt EventType, table *table, start, end u
 }
 
 func (m *observerManager) FireRemove(evt EventType, e Entity, oldMask *bitMask, newMask *bitMask) {
+	if m.changes != nil && evt == OnRemoveComponents {
+		m.changes.record(oldMask, newMask, e, nil, 0, 0)
+	}
 	if !m.anyNoComps[evt] &&
 		(!m.allComps[evt].ContainsAny(oldMask) || newMask.Contains(&m.allComps[evt])) {
 		return
@@ -470,6 +495,9 @@ func (m *observerManager) FireRemove(evt EventType, e Entity, oldMask *bitMask, 
 }
 
 func (m *observerManager) FireRemoveBatch(evt EventType, table *table, len int, oldMask *bitMask, newMask *bitMask) {
+	if m.changes != nil && evt == OnRemoveComponents {
+		m.changes.record(oldMask, newMask, Entity{}, table, 0, len)
+	}
 	if !m.anyNoComps[evt] &&
 		(!m.allComps[evt].ContainsAny(oldMask) || newMask.Contains(&m.allComps[evt])) {
 		return
@@ -491,6 +519,9 @@ func (m *observerManager) FireRemoveBatch(evt EventType, table *table, len int, 
 }
 
 func (m *observerManager) FireSet(e Entity, mask *bitMask, newMask *bitMask) {
+	if m.changes != nil {
+		m.changes.record(mask, nil, e, nil, 0, 0)
+	}
 	if !m.any(OnSetComponents, mask, newMask) {
 		return
 	}
