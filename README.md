@@ -11,6 +11,7 @@
 
 [User guide](https://cafecito-games.github.io/forge/) ·
 [Quickstart](#quickstart) ·
+[Differences from Ark](#differences-from-ark) ·
 [Examples](examples/) ·
 [API reference](https://pkg.go.dev/github.com/cafecito-games/forge/ecs) ·
 [Changelog](CHANGELOG.md)
@@ -105,12 +106,32 @@ func main() {
 
 The [examples](examples/) are runnable programs. They include a [system scheduler](examples/systems/main.go), [parallel queries](examples/parallel_queries/main.go) and a small [Ebitengine game](examples/ebitengine/).
 
+## Differences from Ark
+
+Forge is an independent fork of [Ark v0.8.4](https://github.com/mlange-42/ark/tree/v0.8.4).
+It keeps Ark's archetype storage and generic ECS API while changing how it handles entity lifetimes, queries and saved worlds.
+
+- **Entity lifetime.** After `World.Reset`, reusing an ID gives it a new generation, so old handles stay dead.
+  `World.Alive` rejects reserved, free and out-of-range IDs. `World.CopyEntity` panics on a dead handle.
+- **Query lifetime.** Open queries keep their matching tables even if you unregister their filter.
+  Finish iteration or call `Close` before `World.Shrink`, which now panics while a query is open.
+- **Parallel queries.** `World.IsLocked` reads the lock state atomically. Separate queries can share a configured filter.
+  You still need to coordinate writes and structural changes.
+- **Serialization.** Entity JSON must contain exactly two unsigned 32-bit integers.
+  `Unsafe.LoadEntities` validates the entire dump before changing the world and intentionally restores saved generations.
+- **Performance.** Forge stores generations in the entity index, recycles filter and observer IDs, and uses
+  relation indexes to narrow large cached queries and batches. Queries with one dynamic target avoid a heap allocation.
+
+See the [changelog](CHANGELOG.md) for individual fixes and the [benchmark report](benchmark/forge-pass.md)
+for measurements against an earlier Forge revision.
+
 ## Migrating from Ark
 
 Change the import path and the build tags. The package name stays `ecs`, so calls such as `ecs.NewWorld()` do not change.
 
-| | Ark | Forge |
+| | Ark v0.8.4 | Forge |
 | --- | --- | --- |
+| Minimum Go version | 1.24 | 1.26 |
 | Import path | `github.com/mlange-42/ark/ecs` | `github.com/cafecito-games/forge/ecs` |
 | Debug build tag | `ark_debug` | `forge_debug` |
 | Tiny build tag | `ark_tiny` | `forge_tiny` |
