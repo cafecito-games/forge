@@ -46,3 +46,24 @@ to do additions and removals in one go.
 It adds the components given by the generics, and removes those specified with {{< api ecs Exchange2.Removes >}}.
 
 {{< code-func operations_test.go TestExchange >}}
+
+## Reusable spawn layouts
+
+For a fixed set wider than Map12, let each subsystem declare its slots before building.
+
+```go
+builder := ecs.NewLayoutBuilder(world)
+pos := ecs.SlotFor[Position](builder)
+hp := ecs.SlotFor[Health](builder)
+player := builder.Build()
+e := player.NewEntityFn(func(row ecs.InitRow) {
+    pos.Set(row, Position{X: x, Y: y})
+    hp.Set(row, Health{Current: 100})
+})
+```
+
+Build while the world is unlocked. The layout and slots survive Reset.
+Duplicate types and relations panic. Only use slots from this builder during the callback.
+Forge locks structural changes and keeps the new row out of queries until the callback returns.
+Omitted components start at zero. A panic discards the row without firing observers.
+On success, creation observers see the initialized entity.
