@@ -18,6 +18,7 @@ const maxTableID = math.MaxUint32
 // table stores entities and components of an archetype,
 // or of a certain combination of relations inside an archetype.
 type table struct {
+	revision    tableRevision
 	entities    entityColumn // column for entities
 	components  []*column    // mapping from component IDs to columns
 	ids         []ID         // components IDs in the same order as in the archetype
@@ -155,6 +156,7 @@ func (t *table) Shrink(minCapacity uint32) bool {
 // adjustCapacity changes the capacity of all columns.
 // Does not check whether the change is necessary or feasible.
 func (t *table) adjustCapacity(cap uint32) {
+	t.revision.invalidate()
 	// TODO: find a more clean way to update pointers in the storage.
 	t.cap = cap
 
@@ -189,6 +191,7 @@ func (t *table) adjustCapacity(cap uint32) {
 // Remove swap-removes the entity at the given index.
 // Returns whether a swap was necessary.
 func (t *table) Remove(index uint32) bool {
+	t.revision.invalidate()
 	lastIndex := uintptr(t.len - 1)
 	swapped := index != uint32(lastIndex)
 
@@ -237,6 +240,7 @@ func (t *table) zeroAllColumns(lastIndex uintptr) {
 // Reset the table.
 // Clears all columns and sets the number of rows to zero.
 func (t *table) Reset() {
+	t.revision.invalidate()
 	for c := range t.columns {
 		t.columns[c].Reset(t.len)
 	}
