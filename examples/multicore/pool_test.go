@@ -1,10 +1,11 @@
 package main
 
 import (
-	"github.com/cafecito-games/forge/ecs"
 	"sync"
 	"sync/atomic"
 	"testing"
+
+	"github.com/cafecito-games/forge/ecs"
 )
 
 // Single owner closes after all submissions. Busy or nested calls run inline.
@@ -15,6 +16,7 @@ type team struct {
 	delegate bool
 	spin     bool
 }
+
 type batch struct {
 	run     func(int)
 	n       int
@@ -39,6 +41,7 @@ func (b *batch) work() {
 		b.run(i)
 	}
 }
+
 func newTeam(p int, delegate bool) *team {
 	n := p - 1
 	if delegate && p > 1 {
@@ -58,7 +61,9 @@ func newTeam(p int, delegate bool) *team {
 	}
 	return t
 }
+
 func (t *team) close() { close(t.queue); t.workers.Wait() }
+
 func (t *team) dispatch(n int, run func(int)) {
 	if n == 0 {
 		return
@@ -96,6 +101,7 @@ func (t *team) dispatch(n int, run func(int)) {
 		panic(b.failure)
 	}
 }
+
 func TestTeam(t *testing.T) {
 	for _, p := range []int{1, 4} {
 		for _, delegate := range []bool{false, true} {

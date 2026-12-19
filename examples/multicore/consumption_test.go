@@ -14,18 +14,22 @@ import (
 // Exercise the serial consumer of a sparse scan. Rows are grouped by
 // activity, while stable IDs interleave groups in the resolution order.
 type goal struct{ cell int }
+
 type request struct {
 	actor      ecs.Entity
 	id, target int
 }
+
 type priority struct {
 	id  int
 	ref *request
 }
+
 type tile struct {
 	cost     int
 	reserved bool
 }
+
 type pipeline struct {
 	filter *ecs.Filter2[follower, goal]
 	actors *ecs.Map1[follower]
@@ -42,6 +46,7 @@ const (
 func newPipeline() *pipeline {
 	return pipelineIn(ecs.NewWorld())
 }
+
 func pipelineIn(w *ecs.World) *pipeline {
 	m := ecs.NewMap2[follower, goal](w)
 	p := &pipeline{
@@ -58,6 +63,7 @@ func pipelineIn(w *ecs.World) *pipeline {
 	}
 	return p
 }
+
 func initialActor(i int) (follower, goal) {
 	// One dense cluster and seven smaller groups.
 	enabled := i < 1000 || (i >= 2048 && (i-2048)/1500 < 7 && (i-2048)%1500 < 80)
@@ -97,6 +103,7 @@ func (p *pipeline) sort(parts buffers[request]) {
 	p.keys(parts)
 	p.rank()
 }
+
 func (p *pipeline) keys(parts buffers[request]) {
 	p.order = p.order[:0]
 	for _, part := range parts {
@@ -106,6 +113,7 @@ func (p *pipeline) keys(parts buffers[request]) {
 		}
 	}
 }
+
 func (p *pipeline) rank() {
 	slices.SortFunc(p.order, func(a, b priority) int { return cmp.Compare(a.id, b.id) })
 }
@@ -116,6 +124,7 @@ func (p *pipeline) resolve() {
 	p.claim()
 	p.release()
 }
+
 func (p *pipeline) claim() {
 	for _, key := range p.order {
 		r := key.ref
@@ -139,6 +148,7 @@ func (p *pipeline) claim() {
 		actor.Timer = cost
 	}
 }
+
 func (p *pipeline) release() {
 	for _, key := range p.order {
 		actor := p.actors.Get(key.ref.actor)

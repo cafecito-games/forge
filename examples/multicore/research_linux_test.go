@@ -2,13 +2,14 @@ package main
 
 import (
 	"fmt"
-	"github.com/cafecito-games/forge/ecs"
 	"os"
 	"runtime"
 	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/cafecito-games/forge/ecs"
 )
 
 type phases struct {
@@ -22,6 +23,7 @@ func (a *phases) add(ts ...time.Time) {
 		a.sum[i-1] += ts[i].Sub(ts[i-1])
 	}
 }
+
 func (a *phases) report(name string) {
 	if a.n == 0 {
 		return
@@ -32,6 +34,7 @@ func (a *phases) report(name string) {
 	}
 	fmt.Println()
 }
+
 func TestSchedule(t *testing.T) {
 	if os.Getenv("MC_TICKS") == "" {
 		t.Skip()

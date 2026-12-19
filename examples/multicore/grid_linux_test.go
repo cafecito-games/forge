@@ -29,6 +29,7 @@ func newGrid(n int, mode string) *grid {
 	g.build()
 	return g
 }
+
 func (g *grid) build() {
 	if g.mode == "flat" {
 		clear(g.offsets[:])
@@ -55,6 +56,7 @@ func (g *grid) build() {
 		g.bins[c] = append(g.bins[c], i)
 	}
 }
+
 func (g *grid) update(tick, count int) {
 	for j := range count {
 		i := (tick*37 + j) % len(g.pos)
@@ -78,6 +80,7 @@ func (g *grid) update(tick, count int) {
 		g.build()
 	}
 }
+
 func center(i, tick int) int {
 	switch i % 8 {
 	case 0:
@@ -106,6 +109,7 @@ func (s *simulation) neighbors() {
 		}
 	})
 }
+
 func (s *simulation) brute() {
 	for i, v := range s.views {
 		c := center(i, s.tick)
@@ -123,6 +127,7 @@ func (s *simulation) brute() {
 		}
 	}
 }
+
 func TestSpatial(t *testing.T) {
 	for _, count := range []int{120, 12000} {
 		for _, mode := range []string{"bins", "flat", "edit"} {

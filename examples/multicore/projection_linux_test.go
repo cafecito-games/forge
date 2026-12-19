@@ -12,6 +12,7 @@ type cached struct {
 	key        ecs.Entity
 	rev, value int
 }
+
 type projection struct {
 	ring, values, versions []int
 	keys                   []ecs.Entity
@@ -56,6 +57,7 @@ func (s *simulation) setup() {
 		}
 	}
 }
+
 func (s *simulation) close() {
 	if s.pool != nil {
 		s.pool.close()
@@ -80,6 +82,7 @@ func (s *simulation) demand() {
 		end = start + len(v)
 	}
 }
+
 func (s *simulation) offset(i, width int) int {
 	stride := width
 	if width == len(s.ids)/4 {
@@ -90,6 +93,7 @@ func (s *simulation) offset(i, width int) int {
 	}
 	return s.tick%len(s.ids) + i*stride
 }
+
 func (s *simulation) scan(i, k int, reuse bool) {
 	dst := s.slots[i][:0]
 	v := s.views[i]
@@ -115,6 +119,7 @@ func (s *simulation) scan(i, k int, reuse bool) {
 	}
 	s.slots[i] = dst
 }
+
 func (s *simulation) project() {
 	n, p := len(s.views), s.workers
 	work := 0
@@ -147,7 +152,7 @@ func (s *simulation) project() {
 			}
 		})
 		return
-	case "eager", "adaptive", "share", "combo":
+	case "eager", "adaptive", "share", "combo", "owner":
 		for j, e := range s.ids {
 			s.values[j] = pack(s.m.all.Get(e)).public()
 		}
@@ -158,7 +163,7 @@ func (s *simulation) project() {
 			reuse = true
 		}
 	}
-	if s.mode == "serial" || p == 1 {
+	if s.mode == "serial" || s.mode == "owner" || p == 1 {
 		for i := range n {
 			s.scan(i, 0, reuse)
 		}
@@ -185,6 +190,7 @@ func TestProjection(t *testing.T) {
 		}
 	}
 }
+
 func runSim(t *testing.T, name string, n int, layout, mode string, isolate bool) {
 	var s *simulation
 	measure(t, name, func() cycle { s = newSim(n, layout, mode); s.isolate = isolate; return cycle{s.step, s.verify} })

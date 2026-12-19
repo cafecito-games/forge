@@ -24,6 +24,7 @@ func (c *choices) build(p *pipeline) {
 		slices.SortStableFunc(c[i][:], func(a, b int) int { return p.cells[a].cost - p.cells[b].cost })
 	}
 }
+
 func (c *choices) claim(p *pipeline) {
 	var used [64]int
 	for _, k := range p.order {
@@ -67,10 +68,15 @@ func newSim(n int, layout, mode string) *simulation {
 	w := ecs.NewWorld()
 	size := min(n*120, 12000)
 	workers := runtime.GOMAXPROCS(0)
-	s := &simulation{w: w, m: bind(w), p: pipelineIn(w), ids: make([]ecs.Entity, size), views: make([][]int, n), slots: make([][]int, n), baseline: make([][]int, n), replica: make([]int, size), mode: mode, layout: layout, workers: workers, d: make(dispatcher, workers-1).dispatch}
+	s := &simulation{
+		w: w, m: bind(w), p: pipelineIn(w),
+		ids: make([]ecs.Entity, size), views: make([][]int, n),
+		slots: make([][]int, n), baseline: make([][]int, n), replica: make([]int, size),
+		mode: mode, layout: layout, workers: workers, d: make(dispatcher, workers-1).dispatch,
+	}
 	s.rows = ecs.NewFilter1[follower](w)
-	s.exchange = mode == "swap" || mode == "share" || mode == "combo" || mode == "lazy"
-	s.adaptive = mode == "adaptive" || mode == "share" || mode == "combo" || mode == "lazy"
+	s.exchange = mode == "swap" || mode == "share" || mode == "combo" || mode == "lazy" || mode == "owner"
+	s.adaptive = mode == "adaptive" || mode == "share" || mode == "combo" || mode == "lazy" || mode == "owner"
 	s.preRank = mode == "rank" || mode == "combo" || mode == "rebuild"
 	if mode == "workers" {
 		s.partition = 1024
@@ -89,6 +95,7 @@ func newSim(n int, layout, mode string) *simulation {
 	s.setup()
 	return s
 }
+
 func (s *simulation) inputs() {
 	s.tick++
 	count := len(s.ids) / 100
@@ -96,9 +103,9 @@ func (s *simulation) inputs() {
 		count = len(s.ids)
 	}
 	if s.tick%16 == 2 {
-		old := s.ids[0]
+		old := s.ids[37]
 		s.w.RemoveEntity(old)
-		s.ids[0] = s.m.all.NewEntity(&subject{0}, &badge{s.tick}, &revision{})
+		s.ids[37] = s.m.all.NewEntity(&subject{37}, &badge{s.tick}, &revision{})
 		despawn(s.w, []ecs.Entity{old})
 	}
 	for j := range count {
@@ -114,6 +121,7 @@ func (s *simulation) inputs() {
 		s.tracker.Mark(e)
 	}
 }
+
 func (s *simulation) move() {
 	p := s.p
 	// Each follower owns its timer. No gameplay decisions in this pass.
@@ -140,6 +148,7 @@ func (s *simulation) move() {
 	}
 	p.release()
 }
+
 func (s *simulation) deliver() {
 	if s.tick%4 != 0 {
 		return
@@ -160,6 +169,7 @@ func (s *simulation) deliver() {
 		}
 	}
 }
+
 func (s *simulation) discover() {
 	if s.grid != nil {
 		count := len(s.ids) / 100
@@ -188,6 +198,7 @@ func (s *simulation) discover() {
 		}
 	}
 }
+
 func (s *simulation) step() {
 	a := time.Now()
 	s.inputs()
@@ -213,6 +224,7 @@ func (s *simulation) step() {
 	s.deliver()
 	s.times.add(a, b, c, d, e, time.Now())
 }
+
 func (s *simulation) verify() {
 	for i, v := range s.views {
 		out := s.slots[i]
@@ -240,19 +252,21 @@ func (s *simulation) verify() {
 		}
 	}
 }
+
 func TestMixed(t *testing.T) {
 	if os.Getenv("MC_TICKS") == "" {
 		t.Skip()
 	}
 	for _, layout := range []string{"crowd", "far", "burst"} {
-		for _, mode := range []string{"original", "indexed", "serial", "workers", "rank", "rebuild", "demand", "eager", "swap", "adaptive", "share", "lazy", "combo"} {
+		for _, mode := range []string{"original", "indexed", "serial", "workers", "rank", "rebuild", "demand", "eager", "swap", "adaptive", "share", "lazy", "owner", "combo"} {
 			name := fmt.Sprintf("mixed/%s/%s", layout, mode)
 			runSim(t, name, 200, layout, mode, false)
 		}
 	}
 }
+
 func TestEquivalent(t *testing.T) {
-	for seed, mode := range []string{"combo", "share", "lazy", "workers", "rank", "swap", "adaptive"} {
+	for seed, mode := range []string{"combo", "share", "lazy", "owner", "workers", "rank", "swap", "adaptive"} {
 		a, b := newSim(50, "burst", "indexed"), newSim(50, "burst", mode)
 		rng := rand.New(rand.NewPCG(uint64(seed+1), 20))
 		// Permute row contents independently of stable identity.
@@ -295,7 +309,7 @@ func TestEquivalent(t *testing.T) {
 }
 
 func TestProjectionOracle(t *testing.T) {
-	for _, mode := range append(projectionModes, "share", "lazy", "combo") {
+	for _, mode := range append(projectionModes, "share", "lazy", "owner", "combo") {
 		s := newSim(50, "crowd", mode)
 		s.isolate = true
 		if mode == "memo" {
@@ -315,7 +329,7 @@ func TestGridTick(t *testing.T) {
 	if os.Getenv("MC_TICKS") == "" {
 		t.Skip()
 	}
-	for _, mode := range []string{"bins", "flat", "edit", "eager", "share", "combo"} {
+	for _, mode := range []string{"bins", "flat", "edit", "eager", "share", "owner", "combo"} {
 		runSim(t, "mixed/grid/"+mode, 200, "grid", mode, false)
 	}
 }

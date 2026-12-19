@@ -2,13 +2,15 @@ package main
 
 import (
 	"fmt"
-	"github.com/cafecito-games/forge/ecs"
 	"math/rand/v2"
 	"slices"
 	"testing"
+
+	"github.com/cafecito-games/forge/ecs"
 )
 
 type revision struct{ v int }
+
 type record struct{ value, points, rev int }
 
 func pack(s *subject, b *badge, r *revision) record {
@@ -18,6 +20,7 @@ func pack(s *subject, b *badge, r *revision) record {
 	}
 	return x
 }
+
 func (x record) public() int { return x.value*31 + x.points*7 + x.rev }
 
 type bindings struct {
@@ -31,6 +34,7 @@ type bindings struct {
 func bind(w *ecs.World) bindings {
 	return bindings{ecs.NewMap1[subject](w), ecs.NewMap1[badge](w), ecs.NewMap1[revision](w), ecs.NewMap2[subject, badge](w), ecs.NewMap3[subject, badge, revision](w)}
 }
+
 func gatherFixture(layout, mode string, tables int) cycle {
 	const n = 12000
 	w := ecs.NewWorld()
@@ -136,6 +140,7 @@ func gatherFixture(layout, mode string, tables int) cycle {
 		}
 	}}
 }
+
 func TestGather(t *testing.T) {
 	for _, tables := range []int{1, 64} {
 		for _, layout := range []string{"random", "cluster", "stride", "repeat"} {
@@ -145,6 +150,7 @@ func TestGather(t *testing.T) {
 		}
 	}
 }
+
 func TestStaleRead(t *testing.T) {
 	w := ecs.NewWorld()
 	m := bind(w)
