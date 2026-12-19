@@ -147,3 +147,38 @@ are matched against the components of the event.
 Note that custom events can also be emitted for the zero entity:
 
 {{< code-func events_test.go TestEventZeroEntity >}}
+
+## Tracking component changes
+
+**Raw pointer writes are invisible until you call Mark.** Create a tracker once per
+component of interest. Creation, addition, Set, removal and destruction use Forge's
+existing events. Relation trackers also record target changes, including automatic
+clearing when the target dies. Creating a relation can produce two events.
+
+```go
+positions := ecs.NewChangeTracker[Position](world, 4096)
+defer positions.Close()
+network, save := positions.Cursor(), positions.Cursor()
+// Take both initial snapshots here.
+positions.Edit(e, func(p *Position) { p.X++ })
+// Alternatively, call positions.Mark(e) after writing through a mapper or query.
+changes, next, complete := positions.Since(network, scratch[:0])
+if !complete {
+    rebuildNetworkSnapshot()
+} else {
+    for _, c := range changes {
+        updateNetworkSnapshot(c.Entity, c.Kind)
+    }
+}
+network = next // only after success, leaving save independent
+```
+
+Read between operations. Each mark or matching event consumes one ring entry
+(8 bytes per entity handle). Repeated handles appear in event order with the
+same current status. Re-read on ChangeRefresh and delete the full handle,
+including generation, on ChangeRemove. Retry from the old cursor after failure.
+Overflow or Reset requires a fresh snapshot. Tracking resumes automatically on Reset.
+Serialize writes and reads, and create or close trackers outside observers and queries.
+
+Keep visibility and ownership in your application. Newly visible entities need a snapshot
+even when unchanged. For dense changes, scanning a query can cost less than tracking.
