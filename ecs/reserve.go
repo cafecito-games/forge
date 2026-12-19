@@ -17,6 +17,13 @@ func (m *Map[T]) Reserve(total int) {
 }
 
 func (w *World) reserve(ids []ID, total int) {
+	w.checkReservation(ids, total)
+	if total > 0 {
+		w.storage.reserveTable(ids, total)
+	}
+}
+
+func (w *World) checkReservation(ids []ID, total int) {
 	w.checkLocked()
 	// Normal growth rounds up to a power of two in a uint32.
 	if total < 0 || uint64(total) > 1<<31 {
@@ -33,13 +40,15 @@ func (w *World) reserve(ids []ID, total int) {
 	if uint64(total) > math.MaxInt/bytes {
 		panic("table size overflow")
 	}
-	if total == 0 {
-		return
-	}
+}
+
+// reserveTable resolves the exact table, applying the minimum on first allocation.
+func (s *storage) reserveTable(ids []ID, total int) tableID {
 	t, _ := s.findOrCreateTableAdd(&s.tables[0], ids, nil, &bitMask{}, 0, total)
 	if uint32(total) > t.cap {
 		t.adjustCapacity(uint32(total))
 	}
+	return t.id
 }
 
 // ReserveEntities ensures index space for total live entities across all tables.
