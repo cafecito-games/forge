@@ -8,25 +8,21 @@ import (
 	"github.com/cafecito-games/forge/ecs"
 )
 
-// Position component
 type Position struct {
 	X, Y float64
 }
 
-// Velocity component
 type Velocity struct {
 	DX, DY float64
 }
 
 func main() {
-	// Create a new World
 	world := ecs.NewWorld()
 
-	// Create a component mapper
-	// Save mappers permanently and re-use them for best performance
+	// Mappers create entities and access their components.
+	// Create a mapper once and reuse it.
 	mapper := ecs.NewMap2[Position, Velocity](world)
 
-	// Create entities with components
 	for range 1000 {
 		_ = mapper.NewEntity(
 			&Position{X: rand.Float64() * 100, Y: rand.Float64() * 100},
@@ -34,20 +30,15 @@ func main() {
 		)
 	}
 
-	// Create a filter
-	// Save filters permanently and re-use them for best performance
+	// Filters are also built once and reused. Each query is a fresh, single-use iterator.
 	filter := ecs.NewFilter2[Position, Velocity](world)
 
-	// Time loop
 	for range 5000 {
-		// Get a fresh query and iterate it
 		query := filter.Query()
 		for query.Next() {
-			// Component access through the Query
-			pos, vel := query.Get()
-			// Update component fields
-			pos.X += vel.DX
-			pos.Y += vel.DY
+			position, velocity := query.Get()
+			position.X += velocity.DX
+			position.Y += velocity.DY
 		}
 	}
 }
