@@ -74,12 +74,15 @@ func (e Entity) MarshalJSON() ([]byte, error) {
 //
 // For serialization purposes only. Do not use this to create entities!
 func (e *Entity) UnmarshalJSON(data []byte) error {
-	arr := [2]uint32{}
+	var arr []*uint32
 	if err := json.Unmarshal(data, &arr); err != nil {
 		return err
 	}
-	e.id = entityID(arr[0])
-	e.gen = arr[1]
+	if len(arr) != 2 || arr[0] == nil || arr[1] == nil {
+		return fmt.Errorf("expected [entity ID, generation] as two unsigned 32-bit integers")
+	}
+	e.id = entityID(*arr[0])
+	e.gen = *arr[1]
 
 	return nil
 }

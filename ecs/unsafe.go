@@ -178,7 +178,9 @@ func (u Unsafe) DumpEntities() EntityDump {
 // as the original world. This is necessary for proper serialization of entity relations.
 // However, the entities will not have any components.
 //
-// Panics if the world has any dead or alive entities.
+// Panics before changing the world if it contains any entities or the dump is invalid.
+// Restoring a snapshot intentionally replaces generation history, so old handles
+// can become valid again. Discard handles unrelated to the snapshot.
 func (u Unsafe) LoadEntities(data *EntityDump) {
 	u.world.checkLocked()
 
@@ -187,6 +189,7 @@ func (u Unsafe) LoadEntities(data *EntityDump) {
 		panic("can set entity data only on a fresh or reset world")
 	}
 
+	data.validate()
 	capacity := len(data.Entities)
 	if capacity == 0 {
 		return
@@ -213,5 +216,43 @@ func (u Unsafe) LoadEntities(data *EntityDump) {
 		entity := Entity{id: entityID(idx), gen: index.gen}
 		index.table = table.id
 		index.row = table.Add(entity)
+	}
+}
+
+// validate checks that live IDs and the free list partition all non-reserved slots.
+// Only the supplied slice length determines scratch space.
+func (d *EntityDump) validate() {
+	if d == nil {
+		panic("nil entity dump")
+	}
+	n := len(d.Entities)
+	if n == 0 && len(d.Alive) == 0 && d.Available == 0 && d.Next == 0 {
+		return
+	}
+	if n < reservedEntities || uint64(n) > 1<<32 || uint64(len(d.Alive))+uint64(d.Available) != uint64(n-reservedEntities) {
+		panic("invalid entity dump counts")
+	}
+	for i := range reservedEntities {
+		if d.Entities[i] != (Entity{entityID(i), ^uint32(0)}) {
+			panic("invalid reserved entity")
+		}
+	}
+	seen := make([]bool, n)
+	for _, id := range d.Alive {
+		if id < reservedEntities || uint(id) >= uint(n) || seen[id] || d.Entities[id].ID() != id {
+			panic("invalid live entity in dump")
+		}
+		seen[id] = true
+	}
+	next := d.Next
+	for range d.Available {
+		if next < reservedEntities || uint(next) >= uint(n) || seen[next] {
+			panic("invalid free entity in dump")
+		}
+		seen[next] = true
+		next = d.Entities[next].ID()
+	}
+	if next != 0 {
+		panic("unterminated entity free list")
 	}
 }
