@@ -185,3 +185,90 @@ median slowdown is 1.4% for table iteration. The inline loop moved in the
 full test binary and retained its base address in the matched binary.
 This is consistent with layout sensitivity, but the cause is unresolved.
 Repeat with identical application harnesses and isolated CPUs before merging.
+
+## Follow-up — consuming sparse scan results
+
+Keep collection serial for this fixture. Worker balance alone misses the
+largest cost. Time the sort, reservation decisions and cleanup after the
+join as part of the same operation.
+
+[The benchmark](../examples/multicore/consumption_test.go) scans 13,000
+rows with 1,560 active followers in eight clusters. It sorts compact keys
+referencing partition buffers, then resolves in stable ID order. The owner
+reads live components and tile costs, claims cells, updates paths and
+clears reservations. The correctness test compares three ticks of ordered
+state with the ordinary serial query and checks for conflicting claims.
+
+Median of six process means in µs, 40 warmup and 1,000 measured iterations
+each. Columns are aggregated independently. Same shared host and Go version
+as above, four Go processors, CPUs 0,2,4,6. Inline and worker modes use
+the same partitions. Workers include the caller.
+
+| Collection | Scan and join | Keys and sort | Resolve and clear | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary serial | 13.4 | 42.2 | 339.8 | 395.0 |
+| Inline, 1024 | 15.7 | 42.6 | 340.5 | 398.9 |
+| Workers, 1024 | 18.6 | 64.7 | 432.1 | 515.7 |
+| Inline, 128 | 19.7 | 44.1 | 342.9 | 406.9 |
+| Workers, 128 | 23.2 | 68.8 | 439.0 | 532.1 |
+
+At both sizes resolution slowed in all six worker runs relative to the
+corresponding inline run. A diagnostic control still collected every tick
+but consumed equivalent requests cloned by the owner before warmup. This
+is valid only because the activity and destinations stay fixed. The control
+checks equality after timing. Resolution still took 436.7 vs 339.3 µs at
+1024 and 430.7 vs 342.1 µs at 128. Reading freshly written worker buffers
+cannot by itself explain the difference here. These timers cannot separate
+cache effects, processor frequency, scheduling and background contention.
+
+Reproduce with Bash from the repository root. The process runs the live
+benchmark followed by the replay control. No random inputs are used.
+
+```bash
+dir=$(mktemp -d)
+(cd examples && go test -c -o "$dir/bench" ./multicore)
+"$dir/bench" -test.run '^TestIntentConsumption$'
+for i in {1..6}; do
+  modes=(serial inline1024 workers1024 inline128 workers128)
+  if (( i%2 == 0 )); then modes=(workers128 inline128 workers1024 inline1024 serial); fi
+  for mode in "${modes[@]}"; do
+    GOMAXPROCS=4 taskset -c 0,2,4,6 "$dir/bench" -test.run '^$' \
+      -test.bench "^Benchmark(IntentConsumption|OwnerReplay)$/^${mode}$" -test.benchtime=1000x
+  done
+done
+```
+
+### Owner scheduling control
+
+In a separate comparison with the same binary, setting LOCK_OWNER=1
+calls runtime.LockOSThread on the benchmark goroutine before setup and
+unlocks on return. This keeps the goroutine on one OS thread. The kernel
+can still move that thread among the four CPUs. Six fresh process pairs
+alternated order, with the same warmup and measurement counts.
+
+| Mode | Owner thread | Resolution µs | Total µs |
+| --- | --- | ---: | ---: |
+| Serial | Default | 338.3 | 393.8 |
+| Serial | Locked | 341.5 | 397.9 |
+| Workers, 1024 | Default | 433.8 | 517.4 |
+| Workers, 1024 | Locked | 348.7 | 415.0 |
+
+The worker penalty shrank substantially while collection itself took
+slightly longer (18.6 → 20.6 µs). The serial path still won. Investigate
+where the owner resumes after the join in a real application before
+changing scheduling policy. Thread locking can affect runtime scheduling
+and thread usage throughout the process. This control does not establish
+which mechanism caused the slowdown.
+
+```bash
+for i in {1..6}; do
+  order=(0 1)
+  if (( i%2 == 0 )); then order=(1 0); fi
+  for lock in "${order[@]}"; do
+    echo "LOCK_OWNER=$lock"
+    LOCK_OWNER="$lock" GOMAXPROCS=4 taskset -c 0,2,4,6 "$dir/bench" \
+      -test.run '^$' -test.bench '^BenchmarkIntentConsumption$/^(serial|workers1024)$' \
+      -test.benchtime=1000x
+  done
+done
+```
