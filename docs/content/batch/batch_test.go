@@ -92,3 +92,19 @@ func TestLayoutBatch(t *testing.T) {
 		pos.Set(row, positions[i])
 	})
 }
+
+func TestAppendBatch(t *testing.T) {
+	records := []int{71, 39, 105}
+	builder := ecs.NewLayoutBuilder(world)
+	networkID := ecs.SlotFor[int](builder)
+	mobs := builder.Build()
+	entities := make([]ecs.Entity, 0, len(records))
+	index := make(map[int]ecs.Entity, len(records))
+
+	entities = mobs.AppendBatchFn(entities[:0], len(records), func(i int, row ecs.InitRow) {
+		networkID.Set(row, records[i])
+	})
+	for i, e := range entities {
+		index[records[i]] = e
+	}
+}

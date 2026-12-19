@@ -69,7 +69,8 @@ func (b *LayoutBuilder) BuildWithCapacity(total int) *Layout {
 	return &Layout{state: s}
 }
 
-// InitRow is valid only during its own [Layout.NewEntityFn] or [Layout.NewBatchFn] callback.
+// InitRow is valid only during its own [Layout.NewEntityFn], [Layout.NewBatchFn]
+// or [Layout.AppendBatchFn] callback.
 type InitRow struct {
 	state *layoutState
 	epoch uint64
@@ -146,6 +147,25 @@ func (l *Layout) NewBatchFn(count int, fn func(int, InitRow)) {
 	if storage.observers.HasObservers(OnCreateEntity) {
 		storage.observers.FireCreateEntityBatch(t, start, &s.mask)
 	}
+}
+
+// AppendBatchFn creates a batch like [Layout.NewBatchFn] and appends the
+// committed entities to dst in initializer order, including recycled IDs.
+// It reuses available capacity in dst. A zero count leaves dst unchanged.
+// If the initializer panics, no entities are created. If a creation observer
+// panics, the batch stays committed. In either case no handles are appended.
+func (l *Layout) AppendBatchFn(dst []Entity, count int, fn func(int, InitRow)) []Entity {
+	s := l.state
+	l.NewBatchFn(count, fn)
+	if count == 0 {
+		return dst
+	}
+
+	// Creation observers run under the structural lock, so the new rows
+	// still occupy the tail of the table in initializer order.
+	t := &s.world.storage.tables[s.table]
+	end := t.Len()
+	return append(dst, t.entities.data.Interface().([]Entity)[end-count:end]...)
 }
 
 func (s *layoutState) initializeBatch(t *table, count int, fn func(int, InitRow)) {

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Collect committed entity handles in spawn order with Layout.AppendBatchFn using a reusable slice.
+
 ### Changed
 
 ### Fixed
