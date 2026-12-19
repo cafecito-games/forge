@@ -72,3 +72,21 @@ func TestBatchTargetMutations(t *testing.T) {
 		}
 	}
 }
+
+func TestShrinkSameTarget(t *testing.T) {
+	w := NewWorld()
+	m := NewMap[ChildOf](w)
+	p := w.NewEntity()
+	w.RemoveEntity(m.NewEntity(&ChildOf{}, p))
+	w.Shrink()
+	child := m.NewEntity(&ChildOf{}, p)
+	indexed := NewFilter1[ChildOf](w).Query(RelIdx(0, p))
+	expectEqual(t, 1, indexed.Count())
+	indexed.Close()
+	q := NewFilter1[ChildOf](w).Query()
+	expectEqual(t, 1, q.Count())
+	q.Close()
+	w.RemoveEntity(p)
+	expectTrue(t, w.Alive(child))
+	expectTrue(t, m.GetRelation(child).IsZero())
+}

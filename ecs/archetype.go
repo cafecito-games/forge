@@ -209,21 +209,20 @@ func (a *archetype) FreeTable(table *table) {
 	a.freeTables = append(a.freeTables, table.id)
 	table.isFree = true
 
-	// If there is only one relation, the resp. relationTables
-	// entry is removed anyway.
-	if a.numRelations <= 1 {
-		return
-	}
-
-	// TODO: can/should we be more selective here?
-	// For a potential solution, see https://github.com/mlange-42/ark/pull/264
-	for _, m := range a.relationTables {
-		for _, v := range m {
-			_ = v.Remove(table.id)
+	// Shrink can free a table while all its targets are still alive.
+	// Remove only this table's memberships, including shared targets.
+	for i := range table.columns {
+		col := &table.columns[i]
+		if col.isRelation {
+			removeTargetTable(a.relationTables[i], col.target.id, table.id)
+			removeTargetTable(a.targetTables, col.target.id, table.id)
 		}
 	}
-	for _, v := range a.targetTables {
-		_ = v.Remove(table.id)
+}
+
+func removeTargetTable(index map[entityID]*tableIDs, target entityID, id tableID) {
+	if tables := index[target]; tables != nil && tables.Remove(id) && len(tables.tables) == 0 {
+		delete(index, target)
 	}
 }
 
@@ -275,17 +274,6 @@ func (a *archetype) AddTable(table *table) {
 			a.targetTables[target.id] = &tables
 		}
 	}
-}
-
-// RemoveTarget removes a relation target entity from the archetype's relation tables.
-func (a *archetype) RemoveTarget(entity Entity) {
-	for i := range a.relationTables {
-		if !a.isRelation[i] {
-			continue
-		}
-		delete(a.relationTables[i], entity.id)
-	}
-	delete(a.targetTables, entity.id)
 }
 
 // Reset the archetype. Clears and frees all tables.

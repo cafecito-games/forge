@@ -124,3 +124,24 @@ func BenchmarkIndexLookup(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkTargetCleanup(b *testing.B) {
+	for _, n := range []int{4, 1024} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			w := NewWorld(16, 1)
+			m := NewMap2[ChildOf, ChildOf2](w)
+			others := make([]Entity, n)
+			for i := range others {
+				others[i] = w.NewEntity()
+			}
+			for b.Loop() {
+				p := w.NewEntity()
+				for _, target := range others {
+					m.NewEntity(&ChildOf{}, &ChildOf2{}, RelIdx(0, p), RelIdx(1, target))
+				}
+				w.RemoveEntity(p)
+				w.RemoveEntities(NewFilter1[ChildOf](w).Batch(), nil)
+			}
+		})
+	}
+}
