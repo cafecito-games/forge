@@ -1,0 +1,61 @@
+name: Documentation
+
+# The full benchmark tables and charts take several minutes to produce.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build guide and benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache-dependency-path: |
+            benchmark/go.sum
+            docs/go.sum
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.143.1'
+      - name: Generate performance tables and charts
+        working-directory: benchmark
+        shell: bash
+        run: |
+          go run ./table 3 > ../docs/content/generated/_benchmarks.md
+          go run ./aos -test.benchtime=3s
+          cp aos-light.svg aos-dark.svg ../docs/content/queries/images/
+      - run: hugo -s docs --noChmod
+      - uses: actions/upload-artifact@v6
+        with:
+          name: public
+          path: docs/public
+
+  publish:
+    name: Publish guide
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: public
+          path: public
+      - uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: gh-pages
+          build_dir: public
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,113 @@
+version: '3'
+
+vars:
+  MODULES: '. benchmark docs/content examples examples/ebitengine'
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  build:
+    desc: Build the library, benchmarks and examples
+    cmds:
+      - CGO_ENABLED=0 go build ./...
+      - (cd benchmark && go build ./...)
+      - (cd examples && go build ./...)
+      - (cd examples/ebitengine && go build -o /dev/null .)
+
+  vet:
+    desc: Run Go vet on the core library
+    cmds:
+      - go vet ./...
+
+  test:
+    desc: Run the standard test suite
+    cmds:
+      - go test -count=1 ./...
+
+  test:race:
+    desc: Run the race detector
+    cmds:
+      - go test -race -count=1 ./...
+
+  test:tags:
+    desc: Test tiny, debug and combined builds
+    cmds:
+      - go test -count=1 -tags forge_tiny ./...
+      - go test -count=1 -tags forge_debug ./...
+      - go test -count=1 -tags forge_tiny,forge_debug ./...
+
+  examples:
+    desc: Test documentation and run the example programs
+    cmds:
+      - (cd docs/content && go test -count=1 ./...)
+      - |
+        cd examples
+        for example in */main.go; do
+          [ "$example" != ebitengine/main.go ] || continue
+          go run "./${example%/main.go}"
+        done
+
+  bench:
+    desc: Run the Go benchmarks with allocation statistics
+    cmds:
+      - go test -run '^$' -bench . -benchmem {{.CLI_ARGS}} ./...
+
+  generate:
+    desc: Regenerate ECS sources
+    cmds:
+      - go generate ./ecs/internal/generate
+
+  generate:check:
+    desc: Verify generated ECS sources without changing the working tree
+    cmds:
+      - |
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        cp -R go.mod ecs "$tmp/"
+        (cd "$tmp" && go generate ./ecs/internal/generate)
+        diff -ru ecs "$tmp/ecs"
+
+  tidy:check:
+    desc: Verify dependency files in the Go source modules
+    cmds:
+      - for dir in {{.MODULES}}; do (cd "$dir" && go mod tidy -diff); done
+
+  format:
+    desc: Format Go sources and tidy the Go modules
+    cmds:
+      - gofmt -w .
+      - for dir in {{.MODULES}}; do (cd "$dir" && go mod tidy); done
+
+  format:check:
+    desc: Verify Go formatting
+    cmds:
+      - |
+        files=$(gofmt -l .)
+        if [ -n "$files" ]; then
+          echo "$files"
+          exit 1
+        fi
+
+  lint:
+    desc: Run golangci-lint v2.11 for the default and tagged builds
+    cmds:
+      - golangci-lint run --allow-serial-runners
+      - golangci-lint run --allow-serial-runners --build-tags=forge_tiny
+      - golangci-lint run --allow-serial-runners --build-tags=forge_debug
+
+  ci:
+    desc: Run the local Go checks used in CI
+    cmds:
+      - task: tidy:check
+      - task: format:check
+      - task: generate:check
+      - task: build
+      - task: vet
+      - task: lint
+      - task: test
+      - task: test:race
+      - task: test:tags
+      - task: examples

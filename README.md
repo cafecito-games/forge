@@ -76,6 +76,24 @@ The package name stays `ecs`, so calls such as `ecs.NewWorld()` stay the same.
 Use the build tags `forge_debug` and `forge_tiny` in place of `ark_debug` and `ark_tiny`.
 Update any integrations that depend on Ark types before passing them Forge values.
 
+## Development
+
+Use Go 1.26.x, Task 3 and golangci-lint 2.11 to match CI. The library supports Go 1.24 and later.
+On Linux the Ebitengine example also requires the X11, OpenGL and ALSA development packages listed in [PR Checks](.github/workflows/pr-checks.yml).
+
+- `task ci` runs the Go checks used on pull requests and pushes to main.
+- `task generate` updates the generated ECS code after editing templates.
+- `task bench` runs benchmarks locally. Use `task bench -- -tags forge_tiny` for the tiny build.
+- `goreleaser release --snapshot --clean` builds a local source archive and checksums.
+
+## Releases
+
+Run **Actions → Release** and choose patch, minor or major. The workflow increments the latest published stable release, starting at `v0.0.0`, and tags the verified commit from main. Pushing a Forge version tag directly also starts verification and publication. The Go module is available by tag. GitHub Releases also includes a source archive and checksums.
+
+This fork shares its history with Ark. Push individual Forge tags only. A bulk tag push would publish Ark's version history under Forge.
+
+Run **Actions → Documentation** to build the guide with fresh benchmark results. Runs from main also update the `gh-pages` branch.
+
 ## Origins and licensing
 
 Forge is an independent fork of [Ark v0.8.4](https://github.com/mlange-42/ark/tree/v0.8.4)

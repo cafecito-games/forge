@@ -1,0 +1,129 @@
+name: PR Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: local
+
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: build-vet
+            name: Build & Vet
+          - id: race
+            name: Test (race)
+          - id: lint
+            name: Lint
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      # All jobs share modules. Each compiler cache stays specific to its flags.
+      - uses: actions/cache/restore@v6
+        id: modules
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/go-build
+          key: go-build-${{ runner.os }}-${{ matrix.id }}-${{ hashFiles('.go-version', '**/go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-build-${{ runner.os }}-${{ matrix.id }}-${{ hashFiles('.go-version', '**/go.sum') }}-
+            go-build-${{ runner.os }}-${{ matrix.id }}-
+
+      - uses: go-task/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Ebitengine build dependencies
+        if: matrix.id == 'build-vet'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev libxxf86vm-dev libasound2-dev
+
+      - name: Check modules, generated sources, builds and vet
+        if: matrix.id == 'build-vet'
+        run: |
+          task tidy:check
+          task generate:check
+          task build
+          task vet
+
+      - name: Run tests, tagged builds and examples
+        if: matrix.id == 'race'
+        run: |
+          task test
+          task test:race
+          task test:tags
+          task examples
+
+      - uses: golangci/golangci-lint-action@v9
+        if: matrix.id == 'lint'
+        with:
+          version: v2.11
+          install-only: true
+
+      - name: Check formatting and lint
+        if: matrix.id == 'lint'
+        run: |
+          task format:check
+          task lint
+
+      - uses: actions/cache/save@v6
+        if: matrix.id == 'build-vet' && steps.modules.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+
+      - uses: actions/cache/save@v6
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        with:
+          path: ~/.cache/go-build
+          key: go-build-${{ runner.os }}-${{ matrix.id }}-${{ hashFiles('.go-version', '**/go.sum') }}-${{ github.sha }}
+
+  release-snapshot:
+    name: Release Snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache: false
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --snapshot --clean
+      - name: Verify source archive
+        working-directory: dist
+        run: |
+          sha256sum -c checksums.txt
+          tar -tzf forge_*_source.tar.gz | grep -E '^forge_[^/]+/ecs/world.go$'

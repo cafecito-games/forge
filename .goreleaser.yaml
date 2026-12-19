@@ -1,0 +1,24 @@
+version: 2
+project_name: forge
+
+# Consumers import the module by tag. Forge has no CLI to cross-compile.
+builds:
+  - skip: true
+
+source:
+  enabled: true
+  format: tar.gz
+  name_template: "{{ .ProjectName }}_{{ .Version }}_source"
+  prefix_template: "{{ .ProjectName }}_{{ .Version }}/"
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github-native
+
+release:
+  github:
+    owner: cafecito-games
+    name: forge
+  prerelease: auto
