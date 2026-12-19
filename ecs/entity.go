@@ -70,7 +70,8 @@ func (e Entity) MarshalJSON() ([]byte, error) {
 	return jsonValue, nil
 }
 
-// UnmarshalJSON into an entity.
+// UnmarshalJSON requires an array of exactly two unsigned 32-bit integers.
+// An error leaves the receiver unchanged.
 //
 // For serialization purposes only. Do not use this to create entities!
 func (e *Entity) UnmarshalJSON(data []byte) error {
@@ -103,7 +104,8 @@ func (e *Entity) AppendBinary(buf []byte) ([]byte, error) {
 	return buf, nil
 }
 
-// UnmarshalBinary into an entity.
+// UnmarshalBinary reads exactly eight bytes in big-endian order.
+// An error leaves the receiver unchanged.
 //
 // For serialization and networking purposes only. Do not use this to create entities!
 func (e *Entity) UnmarshalBinary(data []byte) error {

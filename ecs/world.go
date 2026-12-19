@@ -101,7 +101,8 @@ func (w *World) CopyEntity(e Entity) Entity {
 	return entity
 }
 
-// Alive return whether the given entity is alive.
+// Alive reports whether the given entity is alive.
+// Reserved IDs, free slots and IDs outside the current index are never alive.
 //
 // In Forge, entities are returned to a pool when they are removed from the world.
 // These entities can be recycled, with the same ID ([Entity.ID]), but an incremented generation ([Entity.Gen]).
@@ -190,7 +191,9 @@ func (w *World) RemoveEntities(batch Batch, fn func(entity Entity)) {
 	}
 }
 
-// IsLocked returns whether the world is locked by any queries.
+// IsLocked reports whether the world currently has an active lock.
+// It can be called alongside parallel queries. The result does not grant
+// exclusive access or make concurrent structural changes safe.
 func (w *World) IsLocked() bool {
 	return w.storage.locks.IsLocked()
 }

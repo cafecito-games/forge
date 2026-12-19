@@ -68,14 +68,18 @@ type Batch struct {
 	relations []relationID
 }
 
-// EntityDump is a dump of the entire entity data of the world.
+// EntityDump records entity identity and recycling order without components.
+// Entities is indexed by ID and starts with the two reserved entries.
+// Each live entry stores its own ID. In a free entry the ID points to the
+// next free slot, or zero at the end. Alive and the free list must cover
+// every non-reserved slot exactly once.
 //
 // See [Unsafe.DumpEntities] and [Unsafe.LoadEntities].
 type EntityDump struct {
 	Entities  []Entity // Entities in the World's entity pool.
 	Alive     []uint32 // IDs of all alive entities in query iteration order.
 	Next      uint32   // The next free entity of the World's entity pool.
-	Available uint32   // The number of allocated and available entities in the World's entity pool.
+	Available uint32   // Number of entries in the free list.
 }
 
 // CompInfo provides information about a registered component.

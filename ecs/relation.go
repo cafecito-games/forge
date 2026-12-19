@@ -183,7 +183,6 @@ func (r relationEntities) ToRelation(world *World, id ID, out []relationID) []re
 }
 
 func (rel Relation) resolve(world *World, mask *bitMask, ids []ID) relationID {
-
 	id := rel.id(ids, world)
 	world.storage.checkRelationTarget(rel.targetEntity())
 	world.storage.checkRelationComponent(id)
