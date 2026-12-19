@@ -1,10 +1,38 @@
+<div align="center">
+
 # Forge
 
-Forge is an archetype-based Entity Component System (ECS) for Go games and simulations.
-Store components in typed tables, query matching entities, and run systems in your own update loop.
-The core library uses only the Go standard library.
+**A fast, type-safe Entity Component System for Go games and simulations.**
 
-[Quickstart](#usage) · [Examples](examples/) · [API reference](https://pkg.go.dev/github.com/cafecito-games/forge/ecs) · [Changelog](CHANGELOG.md)
+[![Go Reference](https://pkg.go.dev/badge/github.com/cafecito-games/forge/ecs.svg)](https://pkg.go.dev/github.com/cafecito-games/forge/ecs)
+[![PR Checks](https://github.com/cafecito-games/forge/actions/workflows/pr-checks.yml/badge.svg?branch=main)](https://github.com/cafecito-games/forge/actions/workflows/pr-checks.yml)
+[![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
+[![License: MIT or Apache 2.0](https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-blue)](#origins-and-licensing)
+
+[User guide](https://cafecito-games.github.io/forge/) ·
+[Quickstart](#quickstart) ·
+[Examples](examples/) ·
+[API reference](https://pkg.go.dev/github.com/cafecito-games/forge/ecs) ·
+[Changelog](CHANGELOG.md)
+
+</div>
+
+Forge stores components in typed archetype tables, so a query walks tightly packed memory instead of chasing pointers.
+You define components as plain Go structs, query the entities that have them, and run your systems in your own update loop.
+
+## Features
+
+- **Type-safe generic API.** Component types are checked at compile time, with no reflection and no type assertions.
+- **Archetype storage.** Entities with the same components sit together in memory, which keeps iteration cache-friendly.
+- **[Entity relationships](https://cafecito-games.github.io/forge/relations/).** Model hierarchies and links between entities, and query by relation target.
+- **[Batch operations](https://cafecito-games.github.io/forge/batch/).** Create, change or remove many entities in one call.
+- **[Events and observers](https://cafecito-games.github.io/forge/events/).** React to entity and component changes, or emit your own event types.
+- **[Resources](https://cafecito-games.github.io/forge/resources/).** Keep world-wide singletons such as the current tick or a spatial grid.
+- **[Unsafe API](https://cafecito-games.github.io/forge/unsafe/).** Work with component IDs when types are only known at runtime, as in serialization.
+- **Deterministic iteration.** Queries visit entities in a reproducible order.
+- **No dependencies.** The core library uses only the Go standard library.
+
+Forge has no built-in systems or scheduler. It is the data store and query engine, and the update loop stays yours.
 
 ## Installation
 
@@ -12,37 +40,36 @@ The core library uses only the Go standard library.
 go get github.com/cafecito-games/forge/ecs
 ```
 
-## Usage
+Forge requires Go 1.26 or later.
 
-This example creates 1,000 entities and updates their positions using their velocities.
+## Quickstart
+
+This program creates 1,000 entities and moves each one by its velocity for 5,000 steps.
 
 ```go
 package main
 
 import (
 	"math/rand/v2"
+
 	"github.com/cafecito-games/forge/ecs"
 )
 
-// Position component
 type Position struct {
 	X, Y float64
 }
 
-// Velocity component
 type Velocity struct {
 	DX, DY float64
 }
 
 func main() {
-	// Create a new World
 	world := ecs.NewWorld()
 
-	// Create a component mapper
-	// Save mappers permanently and re-use them for best performance
+	// Mappers create entities and access their components.
+	// Create a mapper once and reuse it.
 	mapper := ecs.NewMap2[Position, Velocity](world)
 
-	// Create entities with components
 	for range 1000 {
 		_ = mapper.NewEntity(
 			&Position{X: rand.Float64() * 100, Y: rand.Float64() * 100},
@@ -50,49 +77,50 @@ func main() {
 		)
 	}
 
-	// Create a filter
-	// Save filters permanently and re-use them for best performance
+	// Filters are also built once and reused. Each query is a fresh, single-use iterator.
 	filter := ecs.NewFilter2[Position, Velocity](world)
 
-	// Time loop
 	for range 5000 {
-		// Get a fresh query and iterate it
 		query := filter.Query()
 		for query.Next() {
-			// Component access through the Query
-			pos, vel := query.Get()
-			// Update component fields
-			pos.X += vel.DX
-			pos.Y += vel.DY
+			position, velocity := query.Get()
+			position.X += velocity.DX
+			position.Y += velocity.DY
 		}
 	}
 }
 ```
 
+## Learn more
+
+| To do this | Read |
+| --- | --- |
+| Understand worlds, entities and components | [Concepts](https://cafecito-games.github.io/forge/concepts/) |
+| Filter and iterate entities | [Filters and queries](https://cafecito-games.github.io/forge/queries/) |
+| Add, remove and exchange components | [Component operations](https://cafecito-games.github.io/forge/operations/) |
+| Get the most speed out of Forge | [Performance tips](https://cafecito-games.github.io/forge/performance/) |
+| See what typical operations cost | [Benchmarks](https://cafecito-games.github.io/forge/benchmarks/) |
+| Look something up quickly | [Cheat sheet](https://cafecito-games.github.io/forge/cheatsheet/) |
+| Learn how Forge works inside | [Architecture](https://cafecito-games.github.io/forge/architecture/) |
+
+The [examples](examples/) are runnable programs. They include a [system scheduler](examples/systems/main.go), [parallel queries](examples/parallel_queries/main.go) and a small [Ebitengine game](examples/ebitengine/).
+
 ## Migrating from Ark
 
-Replace `github.com/mlange-42/ark/ecs` with `github.com/cafecito-games/forge/ecs` in your imports.
-The package name stays `ecs`, so calls such as `ecs.NewWorld()` stay the same.
-Use the build tags `forge_debug` and `forge_tiny` in place of `ark_debug` and `ark_tiny`.
-Update any integrations that depend on Ark types before passing them Forge values.
+Change the import path and the build tags. The package name stays `ecs`, so calls such as `ecs.NewWorld()` do not change.
 
-## Development
+| | Ark | Forge |
+| --- | --- | --- |
+| Import path | `github.com/mlange-42/ark/ecs` | `github.com/cafecito-games/forge/ecs` |
+| Debug build tag | `ark_debug` | `forge_debug` |
+| Tiny build tag | `ark_tiny` | `forge_tiny` |
 
-Forge requires Go 1.26 or later. Use Go 1.26.x, Task 3 and golangci-lint 2.11 to match CI.
-On Linux the Ebitengine example also requires the X11, OpenGL and ALSA development packages listed in [PR Checks](.github/workflows/pr-checks.yml).
+Tools and integrations built for Ark use Ark's types. Update them before you pass them Forge values.
 
-- `task ci` runs the Go checks used on pull requests and pushes to main.
-- `task generate` updates the generated ECS code after editing templates.
-- `task bench` runs benchmarks locally. Use `task bench -- -tags forge_tiny` for the tiny build.
-- `goreleaser release --snapshot --clean` builds a local source archive and checksums.
+## Contributing
 
-## Releases
-
-Run **Actions → Release** and choose patch, minor or major. The workflow increments the latest published stable release, starting at `v0.0.0`, and tags the verified commit from main. Pushing a Forge version tag directly also starts verification and publication. The Go module is available by tag. GitHub Releases also includes a source archive and checksums.
-
-This fork shares its history with Ark. Push individual Forge tags only. A bulk tag push would publish Ark's version history under Forge.
-
-Run **Actions → Documentation** to build the guide with fresh benchmark results. Runs from main also update the `gh-pages` branch.
+[Open an issue](https://github.com/cafecito-games/forge/issues) to report a bug or suggest an improvement.
+To work on Forge itself, see [CONTRIBUTING.md](CONTRIBUTING.md) for the toolchain, the `task` commands and the release process.
 
 ## Origins and licensing
 
