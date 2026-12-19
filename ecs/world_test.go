@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"runtime"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -566,7 +567,7 @@ func TestWorldRemoveGC(t *testing.T) {
 	for range 100 {
 		e := mapper.NewEntity(&SliceComp{})
 		ws := mapper.Get(e)
-		ws.Slice = make([]int, 10000)
+		ws.Slice = make([]int, 80000/(strconv.IntSize/8))
 		entities = append(entities, e)
 	}
 

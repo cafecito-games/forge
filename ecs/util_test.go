@@ -3,6 +3,7 @@ package ecs
 import (
 	"math"
 	"reflect"
+	"strconv"
 	"testing"
 	"unsafe"
 )
@@ -56,7 +57,7 @@ func TestCopyPtr(t *testing.T) {
 }
 
 func TestCopyPtrLarge(t *testing.T) {
-	if testing.Short() {
+	if testing.Short() || strconv.IntSize == 32 {
 		t.Skip("allocates more than 2 GiB")
 	}
 

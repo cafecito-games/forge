@@ -15,6 +15,8 @@ import (
 // The other methods use plain memory access, which is faster.
 // They must not run concurrently with any other method.
 type lock struct {
+	// Keep the mask aligned for 64-bit atomics on 32-bit platforms.
+	_     [0]atomic.Uint64
 	locks uint64 // The actual locks, one bit per lock.
 }
 
