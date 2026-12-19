@@ -9,6 +9,7 @@ type layoutState struct {
 	mask  bitMask
 	table tableID
 	epoch uint64 // odd only while the next row is being initialized
+	row   uint32
 	built bool
 }
 
@@ -58,7 +59,7 @@ func (b *LayoutBuilder) Build() *Layout {
 	return &Layout{state: s}
 }
 
-// InitRow is valid only during its [Layout.NewEntityFn] callback.
+// InitRow is valid only during its own [Layout.NewEntityFn] or [Layout.NewBatchFn] callback.
 type InitRow struct {
 	state *layoutState
 	epoch uint64
@@ -71,7 +72,7 @@ func (slot Slot[T]) Set(row InitRow, value T) {
 		panic("invalid layout row")
 	}
 	t := &s.world.storage.tables[s.table]
-	*(*T)(t.Get(slot.id, uintptr(t.len))) = value
+	*(*T)(t.Get(slot.id, uintptr(s.row))) = value
 }
 
 // NewEntityFn initializes a zeroed row under a structural lock, then creates
@@ -93,6 +94,7 @@ func (l *Layout) NewEntityFn(fn func(InitRow)) Entity {
 
 func (s *layoutState) initialize(t *table, fn func(InitRow)) {
 	lock := s.world.lock()
+	s.row = t.len
 	s.epoch++
 	done := false
 	defer func() {
@@ -104,4 +106,53 @@ func (s *layoutState) initialize(t *table, fn func(InitRow)) {
 	}()
 	fn(InitRow{state: s, epoch: s.epoch})
 	done = true
+}
+
+// NewBatchFn initializes count zeroed rows in order under a structural lock.
+// A nil callback leaves all components zero. Rows and IDs become visible together
+// after initialization. An initializer panic discards the whole batch, retaining
+// any capacity growth. Creation observers run under the lock after commit.
+// A panic in an observer leaves the batch committed. Invalid counts panic.
+func (l *Layout) NewBatchFn(count int, fn func(int, InitRow)) {
+	s := l.state
+	w := s.world
+	w.checkLocked()
+	if count == 0 {
+		return
+	}
+	storage := &w.storage
+	t := &storage.tables[s.table]
+	if count < 0 || uint64(count) > 1<<31-uint64(t.len) {
+		panic("invalid layout batch size")
+	}
+	start := t.Len()
+	t.Extend(uint32(count))
+	lock := w.lock()
+	defer w.unlock(lock)
+	if fn != nil {
+		s.initializeBatch(t, count, fn)
+	}
+	storage.createEntities(t, count)
+	if storage.observers.HasObservers(OnCreateEntity) {
+		storage.observers.FireCreateEntityBatch(t, start, &s.mask)
+	}
+}
+
+func (s *layoutState) initializeBatch(t *table, count int, fn func(int, InitRow)) {
+	defer func() {
+		// An odd epoch means the callback did not return. Clear even the
+		// unfinished row so a later spawn cannot inherit partially written data.
+		if s.epoch%2 != 0 {
+			s.epoch++
+			for i := range t.columns {
+				t.columns[i].ZeroRange(t.len, s.row-t.len+1)
+			}
+		}
+	}()
+	for i := range count {
+		s.row = t.len + uint32(i)
+		s.epoch++
+		fn(i, InitRow{state: s, epoch: s.epoch})
+		s.epoch++
+	}
 }
