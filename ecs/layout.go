@@ -48,12 +48,22 @@ type Layout struct{ state *layoutState }
 
 // Build finalizes the declarations and resolves the exact table. The world must be unlocked.
 func (b *LayoutBuilder) Build() *Layout {
+	return b.BuildWithCapacity(0)
+}
+
+// BuildWithCapacity finalizes the layout with room for at least total rows,
+// including existing entities. A zero total is equivalent to [LayoutBuilder.Build].
+// Repeated calls may grow the same table, invalidating component pointers and
+// checked borrows. See [Map.Reserve] for limits and locking requirements.
+func (b *LayoutBuilder) BuildWithCapacity(total int) *Layout {
 	s := b.state
-	s.world.checkLocked()
-	if !s.built {
-		storage := &s.world.storage
-		t, _ := storage.findOrCreateTableAdd(&storage.tables[0], s.ids, nil, &bitMask{}, 0, 0)
-		s.table = t.id
+	if total == 0 {
+		s.world.checkLocked()
+	} else {
+		s.world.checkReservation(s.ids, total)
+	}
+	if !s.built || total > 0 {
+		s.table = s.world.storage.reserveTable(s.ids, total)
 		s.built = true
 	}
 	return &Layout{state: s}

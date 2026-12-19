@@ -120,3 +120,15 @@ excluding the two internal slots counted by Stats().Entities.Capacity.
 Reserve while unlocked. This preserves component pointers, leaves all tables alone
 and consumes no IDs. Reset and Shrink retain index space. Loading an entity dump
 can replace the index. Choose a total that fits available memory.
+
+### Choosing capacity when building a layout
+
+When the population is known before the first spawn, use
+`players := builder.BuildWithCapacity(1024)` after declaring the slots.
+This allocates a new table at the larger of the world default and the requested
+total in one step. It avoids allocating the default columns and immediately
+replacing them. The entity index remains independent.
+
+Zero works like Build. Existing tables follow the same rules as Layout.Reserve,
+including when the same components were declared in a different order.
+A larger request can invalidate pointers and checked borrows. Build while unlocked.
