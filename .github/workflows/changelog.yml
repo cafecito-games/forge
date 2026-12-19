@@ -1,0 +1,41 @@
+name: Changelog
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: changelog-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changelog:
+    name: Changelog entry
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Check the merged changelog against the base
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          SKIP_ENTRY: ${{ contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+        run: |
+          set -euo pipefail
+          git show HEAD^1:CHANGELOG.md > "$RUNNER_TEMP/base.md"
+          if [[ "$HEAD_BRANCH" == release/v* ]]; then
+            go run ./internal/changelog -version "${HEAD_BRANCH#release/}" -base "$RUNNER_TEMP/base.md" check
+          elif [[ "$SKIP_ENTRY" == true ]]; then
+            go run ./internal/changelog check
+          else
+            go run ./internal/changelog -base "$RUNNER_TEMP/base.md" check
+          fi

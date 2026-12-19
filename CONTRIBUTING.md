@@ -16,9 +16,42 @@ On Linux the Ebitengine example also requires the X11, OpenGL and ALSA developme
 
 Run `task` with no arguments to list every task.
 
+## Changelog
+
+For a user-facing change, add a new `- ` bullet under the appropriate `###` heading in
+[Unreleased](CHANGELOG.md#unreleased). Describe the effect on users and include migration
+steps for breaking changes. Use absolute links so they also work in GitHub release notes.
+Leave published sections and the separate Ark history intact.
+
+The **Changelog entry** check compares the PR merge result with its base. For internal or
+documentation-only work, a maintainer can apply the `skip-changelog` label. Adding or
+removing that label reruns the check. The file must still be well formed.
+
+| Command | Effect |
+| --- | --- |
+| `task changelog:check` | Validate the Forge sections locally. |
+| `task changelog:release VERSION=v0.1.1` | Rewrite the working copy for that version using today's UTC date. This creates no commit or tag. |
+| `task changelog:notes VERSION=v0.1.0` | Print just that release's Markdown. |
+
 ## Releases
 
-Run **Actions → Release** and choose patch, minor or major. The workflow increments the latest published stable release, starting at `v0.0.0`, and tags the verified commit from main. Pushing a Forge version tag directly also starts verification and publication. The Go module is available by tag. GitHub Releases also includes a source archive and checksums.
+1. Run **Actions → Release** on `main` and choose patch, minor or major. Actions computes
+   the next version from the latest stable GitHub release and opens a `release/vX.Y.Z`
+   PR. It dates the notes at preparation time, omits empty categories and restores a
+   fresh Unreleased template. Empty releases and duplicate versions fail.
+2. Review the PR. Select **Approve workflows to run** if GitHub prompts you, then wait for
+   the required checks and merge. Reserve `release/v*` branches for release PRs.
+   If new entries land before merge, close the stale PR, delete its branch and prepare
+   again from main. The release check compares the rollover with the actual base.
+3. The merge triggers verification of the exact merge commit. Actions tags that commit
+   and passes its versioned changelog section to GoReleaser. The GitHub release includes
+   the source archive and checksums. The Go module is available by tag.
+
+If publication fails, rerun the failed release workflow. It can reuse a tag only at the
+verified commit. Direct tag pushes also trigger publication and require a matching
+first Forge release section and a fresh Unreleased template in the tagged commit.
+The release workflow needs permission to create pull requests in the repository's
+Actions settings.
 
 > [!WARNING]
 > This fork shares its history with Ark. Push individual Forge tags only. A bulk tag push would publish Ark's version history under Forge.
