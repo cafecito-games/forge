@@ -104,3 +104,19 @@ Reset retains the allocation and Shrink can reclaim it. Negative counts,
 relation components and counts beyond the table growth limit (2³¹ rows or
 a total table size above the platform maximum int) panic. These checks do not
 guarantee available memory. A large allocation can exhaust the process.
+
+### Reserving the entity index
+
+For a known total population, reserve the index independently of component tables.
+
+```go
+world.ReserveEntities(50_000)
+creatures.Reserve(40_000)
+players.Reserve(10_000)
+```
+
+The index includes live entities and reusable IDs. Supply the total population,
+excluding the two internal slots counted by Stats().Entities.Capacity.
+Reserve while unlocked. This preserves component pointers, leaves all tables alone
+and consumes no IDs. Reset and Shrink retain index space. Loading an entity dump
+can replace the index. Choose a total that fits available memory.
