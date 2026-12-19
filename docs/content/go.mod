@@ -1,7 +1,7 @@
-module github.com/mlange-42/ark/docs/content
+module github.com/cafecito-games/forge/docs/content
 
 go 1.24.0
 
-require github.com/mlange-42/ark v0.2.0
+require github.com/cafecito-games/forge v0.0.0
 
-replace github.com/mlange-42/ark v0.2.0 => ../..
+replace github.com/cafecito-games/forge => ../..

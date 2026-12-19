@@ -3,7 +3,7 @@ package concepts
 import (
 	"testing"
 
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 )
 
 var world = ecs.NewWorld()

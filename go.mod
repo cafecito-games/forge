@@ -1,3 +1,3 @@
-module github.com/mlange-42/ark
+module github.com/cafecito-games/forge
 
 go 1.24

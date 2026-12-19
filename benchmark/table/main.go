@@ -4,16 +4,14 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime"
 	"strconv"
 	"testing"
 	"time"
 
+	"github.com/cafecito-games/forge/benchmark"
 	"github.com/klauspost/cpuid/v2"
-	"github.com/mlange-42/ark/benchmark"
 )
-
-const version = "v0.8.4"
-const goVersion = "1.27.4"
 
 func main() {
 	testing.Init()
@@ -25,8 +23,8 @@ func main() {
 	}
 
 	fmt.Printf("Last run: %s  \n", time.Now().Format(time.RFC1123))
-	fmt.Printf("Version: Ark %s  \n", version)
-	fmt.Printf("Go version: %s  \n", goVersion)
+	fmt.Println("Library: Forge  ")
+	fmt.Printf("Go version: %s  \n", runtime.Version())
 	fmt.Printf("CPU: %s\n\n", cpuid.CPU.BrandName)
 
 	formats := []benchmark.Format{

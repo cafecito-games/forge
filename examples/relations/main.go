@@ -1,4 +1,4 @@
-// Demonstrates the use of Ark's entity relationships feature.
+// Demonstrates the use of Forge's entity relationships feature.
 package main
 
 import (
@@ -6,7 +6,7 @@ import (
 
 	"math/rand/v2"
 
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 )
 
 // ####################### Components ###########################

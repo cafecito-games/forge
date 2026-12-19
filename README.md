@@ -1,60 +1,27 @@
-<div align="center" width="100%">
-<a href="https://github.com/mlange-42/ark">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mlange-42/ark/refs/heads/main/docs/static/images/ark-logo-text-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mlange-42/ark/refs/heads/main/docs/static/images/ark-logo-text-light.svg">
-  <img alt="Ark Logo" src="https://raw.githubusercontent.com/mlange-42/ark/refs/heads/main/docs/static/images/ark-logo-text-light.svg">
-</picture>
-</a>
+# Forge
 
-[![Test status](https://img.shields.io/github/actions/workflow/status/mlange-42/ark/tests.yml?branch=main&label=Tests&logo=github)](https://github.com/mlange-42/ark/actions/workflows/tests.yml)
-[![codecov](https://codecov.io/github/mlange-42/ark/graph/badge.svg?token=YMYMFN2ESZ)](https://codecov.io/github/mlange-42/ark)
-[![User Guide](https://img.shields.io/badge/user_guide-%23007D9C?logo=go&logoColor=white&labelColor=gray)](https://mlange-42.github.io/ark/)
-[![Go Reference](https://img.shields.io/badge/reference-%23007D9C?logo=go&logoColor=white&labelColor=gray)](https://pkg.go.dev/github.com/mlange-42/ark)
-[![GitHub](https://img.shields.io/badge/github-repo-blue?logo=github)](https://github.com/mlange-42/ark)
-[![DOI:10.5281/zenodo.14994239](https://img.shields.io/badge/10.5281%2Fzenodo.14994239-blue?label=doi)](https://doi.org/10.5281/zenodo.14994239)
-[![MIT license](https://img.shields.io/badge/MIT-brightgreen?label=license)](https://github.com/mlange-42/ark/blob/main/LICENSE-MIT)
-[![Apache 2.0 license](https://img.shields.io/badge/Apache%202.0-brightgreen?label=license)](https://github.com/mlange-42/ark/blob/main/LICENSE-APACHE)
-[![Mentioned in Awesome Go](https://awesome.re/mentioned-badge.svg)](https://github.com/avelino/awesome-go)
+Forge is an archetype-based Entity Component System (ECS) for Go games and simulations.
+Store components in typed tables, query matching entities, and run systems in your own update loop.
+The core library uses only the Go standard library.
 
-Ark is an archetype-based [Entity Component System](https://en.wikipedia.org/wiki/Entity_component_system) (ECS) for [Go](https://go.dev/).
-
-&mdash;&mdash;
-
-[Features](#features) &nbsp; &bull; &nbsp; [Installation](#installation) &nbsp; &bull; &nbsp; [Usage](#usage) &nbsp; &bull; &nbsp; [Tools](#tools)
-</div>
-
-## Features
-
-- Designed for performance and highly optimized. See the [Benchmarks](https://mlange-42.github.io/ark/benchmarks/).
-- Well-documented, type-safe [API](https://pkg.go.dev/github.com/mlange-42/ark), and a comprehensive [User guide](https://mlange-42.github.io/ark/).
-- [Entity relationships](https://mlange-42.github.io/ark/relations/) as a first-class feature.
-- Extensible [event system](https://mlange-42.github.io/ark/events/) with filtering and custom event types.
-- Fast [batch operations](https://mlange-42.github.io/ark/batch/) for mass manipulation.
-- No systems. Just queries. Use your own structure (or the [Tools](https://github.com/mlange-42/ark#tools)).
-- World serialization and deserialization with [ark-serde](https://github.com/mlange-42/ark-serde).
-- Zero [dependencies](https://github.com/mlange-42/ark/blob/main/go.mod), 100% [test coverage](https://app.codecov.io/github/mlange-42/ark).
+[Quickstart](#usage) · [Examples](examples/) · [API reference](https://pkg.go.dev/github.com/cafecito-games/forge/ecs) · [Changelog](CHANGELOG.md)
 
 ## Installation
 
-To use Ark in a Go project, run:
-
-```shell
-go get github.com/mlange-42/ark
+```sh
+go get github.com/cafecito-games/forge/ecs
 ```
 
 ## Usage
 
-Below is the classical Position/Velocity example that every ECS shows in the docs.
-
-See the [User Guide](https://mlange-42.github.io/ark/), [API docs](https://pkg.go.dev/github.com/mlange-42/ark) and [examples](https://github.com/mlange-42/ark/tree/main/examples) for details.
+This example creates 1,000 entities and updates their positions using their velocities.
 
 ```go
 package main
 
 import (
 	"math/rand/v2"
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 )
 
 // Position component
@@ -102,16 +69,16 @@ func main() {
 }
 ```
 
-## Tools
+## Migrating from Ark
 
-- [ark-serde](https://github.com/mlange-42/ark-serde) provides JSON serialization and deserialization for Ark's World.
-- [ark-tools](https://github.com/mlange-42/ark-tools) provides systems, a scheduler, and other useful stuff for Ark.
-- [ark-pixel](https://github.com/mlange-42/ark-pixel) provides OpenGL graphics and live plots via the [Pixel](https://github.com/gopxl/pixel) game engine.
+Replace `github.com/mlange-42/ark/ecs` with `github.com/cafecito-games/forge/ecs` in your imports.
+The package name stays `ecs`, so calls such as `ecs.NewWorld()` stay the same.
+Use the build tags `forge_debug` and `forge_tiny` in place of `ark_debug` and `ark_tiny`.
+Update any integrations that depend on Ark types before passing them Forge values.
 
-## Cite as
+## Origins and licensing
 
-Lange, M. & contributors (2025): Ark &ndash; An archetype-based Entity Component System for Go. DOI: [10.5281/zenodo.14994239](https://doi.org/10.5281/zenodo.14994239),  GitHub repository: https://github.com/mlange-42/ark
-
-## License
-
-Ark and all its sources and documentation are distributed under the [MIT license](./LICENSE-MIT) and the [Apache 2.0 license](./LICENSE-APACHE), as your options.
+Forge is an independent fork of [Ark v0.8.4](https://github.com/mlange-42/ark/tree/v0.8.4)
+by Martin Lange and contributors ([original publication](https://doi.org/10.5281/zenodo.14994239)).
+The source and documentation are available under your choice of the
+[MIT license](LICENSE-MIT) or [Apache License 2.0](LICENSE-APACHE).

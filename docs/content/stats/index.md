@@ -2,16 +2,16 @@
 title = 'World statistics'
 type = "docs"
 weight = 100
-description = "Ark's world statistics feature for engine insights."
+description = "Forge's world statistics feature for engine insights."
 +++
-Ark only exposes the API required for actual use.
+Forge only exposes the API required for actual use.
 Therefore, internals like the number of [archetypes](../architecture), memory used to store components etc. are not directly accessible.
 
 However, it might sometimes be useful to have access to such metrics,
 for example in order to judge effects of different ways of implementing something.
-Otherwise, users would have to rely on logic reasoning and sufficient understanding of Ark to derive these numbers.
+Otherwise, users would have to rely on logic reasoning and sufficient understanding of Forge to derive these numbers.
 
-For that sake, Ark provides statistics about its internals, prepared in a compact and digestible form.
+For that sake, Forge provides statistics about its internals, prepared in a compact and digestible form.
 
 ## Accessing statistics
 

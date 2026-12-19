@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/mlange-42/ark/benchmark"
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/benchmark"
+	"github.com/cafecito-games/forge/ecs"
 )
 
 func benchesWorld() []benchmark.Benchmark {

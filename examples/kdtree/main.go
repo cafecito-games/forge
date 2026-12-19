@@ -6,7 +6,7 @@ import (
 	"math"
 	"math/rand"
 
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 	"gonum.org/v1/gonum/spatial/kdtree"
 )
 

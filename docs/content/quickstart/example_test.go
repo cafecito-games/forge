@@ -3,7 +3,7 @@ package main
 import (
 	"math/rand/v2"
 
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 )
 
 // Position component

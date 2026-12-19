@@ -2,12 +2,12 @@
 title = 'Unsafe API'
 type = "docs"
 weight = 90
-description = "Ark's unsafe, ID-based API."
+description = "Forge's unsafe, ID-based API."
 +++
-So far, we used the type-safe, generic API of Ark throughout.
+So far, we used the type-safe, generic API of Forge throughout.
 However, there may be use cases where component types are not known at compile-time,
 like serialization and de-serializations.
-For these cases, Ark offers an unsafe, ID-based API.
+For these cases, Forge offers an unsafe, ID-based API.
 It is accessible via {{< api ecs World.Unsafe >}}.
 
 ## Component IDs

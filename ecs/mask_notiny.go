@@ -1,4 +1,4 @@
-//go:build !ark_tiny
+//go:build !forge_tiny
 
 package ecs
 

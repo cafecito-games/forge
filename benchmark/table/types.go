@@ -1,6 +1,6 @@
 package main
 
-import "github.com/mlange-42/ark/ecs"
+import "github.com/cafecito-games/forge/ecs"
 
 // Position component.
 type Position struct {

@@ -2,11 +2,11 @@
 title = 'Batch operations'
 type = "docs"
 weight = 70
-description = "Ark's queries and filters."
+description = "Forge's queries and filters."
 +++
 
 In an [archetype](../architecture)-based ECS, creation and removal of entities or components are relatively costly operations.
-For these operations, Ark provides batched versions.
+For these operations, Forge provides batched versions.
 This allows to create or manipulate a large number of entities much faster than one by one.
 Most batch methods come in two flavors. A "normal" one, and one that runs a callback function on each affected entity.
 

@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/mlange-42/ark/benchmark"
+	"github.com/cafecito-games/forge/benchmark"
 )
 
 func main() {

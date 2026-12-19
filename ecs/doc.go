@@ -1,8 +1,8 @@
-// Package ecs provides the core API of Ark, an Entity Component System (ECS) for Go.
+// Package ecs provides the core API of Forge, an Entity Component System (ECS) for Go.
 //
-// See the top-level module [github.com/mlange-42/ark] for an overview.
+// See the top-level module [github.com/cafecito-games/forge] for an overview.
 //
-// 🕮 Also read Ark's [User Guide] and take a look at the [examples]!
+// 🕮 Also read Forge's [User Guide] and take a look at the [examples]!
 //
 // # Outline
 //
@@ -17,11 +17,10 @@
 //   - [Exchange1], [Exchange2] etc. allows to add, remove and exchange components.
 //   - [Resource] provides access the world's [Resources].
 //   - [Observer], [Observer1], etc. allow to react on ECS operations.
-//   - See the separate module [ark-serde] for serialization.
 //
 // # ECS Manipulations
 //
-// This section gives an overview on how to achieve typical ECS operations in Ark.
+// This section gives an overview on how to achieve typical ECS operations in Forge.
 //
 // Access data:
 //   - Create a filter: [NewFilter2].
@@ -50,17 +49,16 @@
 //
 // # Build tags
 //
-// Ark provides two build tags:
-//   - ark_tiny: Reduces the maximum number of components to 64, for faster mask-related operations and smaller archetype memory footprint.
-//   - ark_debug: Improves error messages on incorrect use, at the cost of performance. Use this if you get panics from queries or maps.
+// Forge provides two build tags:
+//   - forge_tiny: Reduces the maximum number of components to 64, for faster mask-related operations and smaller archetype memory footprint.
+//   - forge_debug: Improves error messages on incorrect use, at the cost of performance. Use this if you get panics from queries or maps.
 //
 // When building your application, use them like this:
 //
-//	go build -tags ark_tiny .
-//	go build -tags ark_debug .
-//	go build -tags ark_tiny,ark_debug .
+//	go build -tags forge_tiny .
+//	go build -tags forge_debug .
+//	go build -tags forge_tiny,forge_debug .
 //
-// [ark-serde]: https://github.com/mlange-42/ark-serde/
-// [User Guide]: https://ark.mlange.dev/
-// [examples]: https://github.com/mlange-42/ark/tree/main/examples
+// [User Guide]: https://cafecito-games.github.io/forge/
+// [examples]: https://github.com/cafecito-games/forge/tree/main/examples
 package ecs

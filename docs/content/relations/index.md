@@ -26,7 +26,7 @@ type Parent struct {
 In conjunction with [component mappers](../operations#component-mappers), this is often sufficient.
 However, we are not able to leverage the power of queries to e.g. get all children of a particular parent in an efficient way.
 
-To make entity relations even more useful and efficient, Ark supports them as a first class feature.
+To make entity relations even more useful and efficient, Forge supports them as a first class feature.
 Relations are added to and removed from entities just like components,
 and hence can be queried like components, with the usual efficiency.
 This is achieved by creating separate sub-tables inside [archetypes](../architecture)
@@ -42,7 +42,7 @@ type ChildOf struct {
 }
 ```
 
-That's all to make a component be treated as an entity relationship by Ark.
+That's all to make a component be treated as an entity relationship by Forge.
 The component can contain further variables, but the marker must be the first one.
 
 ## Creating relations
@@ -133,7 +133,7 @@ The respective [archetype](../architecture) sub-table is de-activated and marked
 ## Limitation
 
 Unlike [Flecs](https://flecs.dev), the ECS that pioneered entity relationships,
-Ark is limited to supporting only "exclusive" relationships.
+Forge is limited to supporting only "exclusive" relationships.
 This means that any relationship (i.e. relationship type/component) can only have a single target entity.
 An entity can, however, have multiple different relationship types at the same time.
 
@@ -143,14 +143,14 @@ slower approach for component mapping in archetypes.
 Secondly, usage of multiple targets would easily lead to archetype fragmentation,
 as a separate archetype sub-table would be created for each unique combination of targets.
 
-Entity relationships in Ark are still a very powerful feature,
+Entity relationships in Forge are still a very powerful feature,
 while discouraging use cases where they could easily lead to poor performance.
 For more details on when entity relationships are the most effective and efficient,
 see the next section.
 
 ## When to use, and when not
 
-When using Ark's entity relations, an archetype sub-table is created for each target entity of a relation.
+When using Forge's entity relations, an archetype sub-table is created for each target entity of a relation.
 Thus, entity relations are not efficient if the number of target entities is high (tens of thousands),
 while only a low number of entities has a relation to each particular target (less than a few dozens).
 Particularly in the extreme case of 1:1 relations, storing entities in components
@@ -175,7 +175,7 @@ However, these categories can be represented by entities, which are used as rela
 
 ## Longer example
 
-To conclude this chapter, here is a longer example that uses Ark's entity relationships feature
+To conclude this chapter, here is a longer example that uses Forge's entity relationships feature
 to represent animals of different species in multiple farms.
 
 {{< code relations_example_test.go >}}

@@ -6,7 +6,7 @@ package main
 // go tool pprof -http=":8000" -nodefraction=0.001 ./query cpu.pprof
 
 import (
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 	"github.com/pkg/profile"
 )
 

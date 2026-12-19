@@ -41,7 +41,7 @@ as entities and their components must be moved between [archetypes](../architect
 It is most efficient to perform component additions and removals in a single operation,
 instead of using multiple operations.
 
-For that sake, Ark provides {{< api ecs Exchange1 >}}, {{< api ecs Exchange2 >}} etc.,
+For that sake, Forge provides {{< api ecs Exchange1 >}}, {{< api ecs Exchange2 >}} etc.,
 to do additions and removals in one go.
 It adds the components given by the generics, and removes those specified with {{< api ecs Exchange2.Removes >}}.
 

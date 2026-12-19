@@ -1,6 +1,6 @@
 package ecs_test
 
-import "github.com/mlange-42/ark/ecs"
+import "github.com/cafecito-games/forge/ecs"
 
 func ExampleObserver() {
 	world := ecs.NewWorld()

@@ -35,7 +35,7 @@ jobs:
         run: go get .
       - name: Run benchmarks
         run: |
-          go test -tags ark_tiny -benchmem -run=^$ -bench ^.*$ ./...
+          go test -tags forge_tiny -benchmem -run=^$ -bench ^.*$ ./...
 
   aos:
     name: Benchmark vs. AoS
@@ -98,7 +98,7 @@ jobs:
       - name: Benchmark tables
         run: |
           cd ./benchmark
-          go run -tags ark_tiny ./table 1 | tee BENCHMARKS.md
+          go run -tags forge_tiny ./table 1 | tee BENCHMARKS.md
       - name: Archive benchmark results
         uses: actions/upload-artifact@v4
         with:

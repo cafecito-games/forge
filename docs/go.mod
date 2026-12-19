@@ -1,4 +1,4 @@
-module github.com/mlange-42/ark/docs
+module github.com/cafecito-games/forge/docs
 
 go 1.24
 

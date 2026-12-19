@@ -1,7 +1,7 @@
-baseURL: https://mlange-42.github.io/ark/
+baseURL: https://cafecito-games.github.io/forge/
 languageCode: en-us
-title: Ark
-description: Ark is an archetype-based Entity Component System (ECS) for Go.
+title: Forge
+description: Forge is an archetype-based Entity Component System (ECS) for Go.
 
 module:
   imports:
@@ -10,7 +10,7 @@ module:
 menu:
   main:
     - name: API reference
-      url: "https://pkg.go.dev/github.com/mlange-42/ark"
+      url: "https://pkg.go.dev/github.com/cafecito-games/forge"
       weight: 1
     - name: Search
       weight: 3
@@ -18,7 +18,7 @@ menu:
         type: search
     - name: GitHub
       weight: 4
-      url: "https://github.com/mlange-42/ark"
+      url: "https://github.com/cafecito-games/forge"
       params:
         icon: github
 
@@ -30,10 +30,8 @@ params:
     displayPoweredBy: false
     displayCopyright: false
   
-  apiURL: https://pkg.go.dev/github.com/mlange-42/ark/
-  repoURL: https://github.com/mlange-42/ark/
-  images:
-    - https://mlange-42.github.io/ark/images/social.png
+  apiURL: https://pkg.go.dev/github.com/cafecito-games/forge/
+  repoURL: https://github.com/cafecito-games/forge/
 
   search:
     enable: true
@@ -42,13 +40,8 @@ params:
       # index page by: content | summary | heading | title
       index: content
   navbar:
-    displayTitle: false
-    displayLogo: true
-    logo:
-      path: images/logo-light.svg
-      dark: images/logo-dark.svg
-      link: /
-      width: 140
+    displayTitle: true
+    displayLogo: false
 
 markup:
   goldmark:

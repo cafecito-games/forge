@@ -2,9 +2,9 @@
 title = 'Cheat sheet'
 type = "docs"
 weight = 1000
-description = "Cheat sheet for Ark's most frequently used APIs."
+description = "Cheat sheet for Forge's most frequently used APIs."
 +++
-Frequently used Ark APIs for quick lookup.
+Frequently used Forge APIs for quick lookup.
 
 {{< details-buttons paragraph="true" >}}
 

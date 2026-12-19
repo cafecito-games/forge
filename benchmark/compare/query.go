@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 )
 
 func queryCreateClose(b *testing.B) {

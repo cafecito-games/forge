@@ -1,3 +1,3 @@
 # Benchmark tables
 
-Code for the benchmarking tables in [benchmarks](https://mlange-42.github.io/ark/benchmarks/).
+Code for the benchmarking tables in [benchmarks](https://cafecito-games.github.io/forge/benchmarks/).

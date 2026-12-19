@@ -51,7 +51,7 @@ jobs:
         go get .
     - name: Run Unit tests
       run: |
-        go test -tags ark_tiny -v -covermode atomic -coverprofile="coverage.out" -coverpkg=./ecs ./...
+        go test -tags forge_tiny -v -covermode atomic -coverprofile="coverage.out" -coverpkg=./ecs ./...
         go tool cover -func="coverage.out"
 
   test_debug:
@@ -69,7 +69,7 @@ jobs:
         go get .
     - name: Run Unit tests
       run: |
-        go test -tags ark_debug -v -covermode atomic -coverprofile="coverage.out" -coverpkg=./ecs ./...
+        go test -tags forge_debug -v -covermode atomic -coverprofile="coverage.out" -coverpkg=./ecs ./...
         go tool cover -func="coverage.out"
 
   lint:
@@ -95,32 +95,34 @@ jobs:
         uses: golangci/golangci-lint-action@v8
         with:
           version: latest
-          args: --build-tags=ark_tiny
+          args: --build-tags=forge_tiny
 
       - name: Run GolangCI-Lint (debug)
         uses: golangci/golangci-lint-action@v8
         with:
           version: latest
-          args: --build-tags=ark_debug
+          args: --build-tags=forge_debug
 
   semver:
     name: Run SemVer check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
       - name: Setup Go
         uses: actions/setup-go@v3
         with:
           go-version: '1.27.x'
-      - name: Install dependencies
+      - name: Compare against the latest Forge release
         run: |
-          go get .
+          base=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)
+          if [ -z "$base" ]; then
+            echo "Skipping compatibility check until the first Forge release."
+            exit 0
+          fi
           go install golang.org/x/exp/cmd/gorelease@latest
-      - name: Get latest tag
-        uses: actions-ecosystem/action-get-latest-tag@v1
-        id: latest-tag
-      - name: Run gorelease
-        run: gorelease -base=${{ steps.latest-tag.outputs.tag }}
+          gorelease -base="$base"
 
   examples:
     name: Run Examples

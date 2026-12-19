@@ -1,20 +1,25 @@
 # Changelog
 
-## Unreleased
+## Forge — Unreleased
+
+Forge starts from [Ark v0.8.4](https://github.com/mlange-42/ark/releases/tag/v0.8.4).
+The Go module is now `github.com/cafecito-games/forge`. The build tags are `forge_debug` and `forge_tiny`.
 
 ### Bugfixes
 
-- Check entity IDs after `World.Reset` and reject dead entities before copying them (adapted from #520 by [peterpothmann](https://github.com/peterpothmann))
+- Check entity IDs after `World.Reset` and reject dead entities before copying them (adapted from [#520](https://github.com/mlange-42/ark/pull/520) by [peterpothmann](https://github.com/peterpothmann))
 - Avoid computing pointers past the end of component columns during clearing and copying
 
 ### Documentation
 
-- Explain how component type aliases affect queries (#512)
+- Explain how component type aliases affect queries ([#512](https://github.com/mlange-42/ark/issues/512))
 
 ### Performance
 
-- Store entity generations in the entity index and reuse removed entries for recycling (#523 by [peterpothmann](https://github.com/peterpothmann))
-- Use the relation target index when a cached query would scan many tables (#464)
+- Store entity generations in the entity index and reuse removed entries for recycling ([#523](https://github.com/mlange-42/ark/pull/523) by [peterpothmann](https://github.com/peterpothmann))
+- Use the relation target index when a cached query would scan many tables ([#464](https://github.com/mlange-42/ark/issues/464))
+
+# Ark release history
 
 ## [[v0.8.4]](https://github.com/mlange-42/ark/compare/v0.8.3...v0.8.4)
 

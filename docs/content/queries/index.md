@@ -2,7 +2,7 @@
 title = 'Filters & queries'
 type = "docs"
 weight = 30
-description = "Ark's queries and filters."
+description = "Forge's queries and filters."
 +++
 
 Queries are the core feature for writing logic in an ECS.
@@ -42,21 +42,21 @@ This has two reasons.
 Firstly, all entities with the same component composition are stored in the same archetype, or "table".
 This means that filters only need to be checked against archetypes,
 and the entities of a matching archetype can be iterated without any further checks.
-Further, Ark maintains a mapping from each component to the set of archetypes that include it.
+Further, Forge maintains a mapping from each component to the set of archetypes that include it.
 This is used to reduce the number of filter checks by pre-selecting archetypes by the most "rare" component of a query.
 
 Secondly, all components of the same type (like `Position`) are stored in a dedicated column of the archetype.
 A query only accesses the required components (i.e. columns), although entities may possess many more components.
 Memory access is therefore completely linear and contiguous, and the CPUs cache is used as efficiently as possible.
 
-The figure below illustrates how Ark outperforms an [Array of Structs](https://en.wikipedia.org/wiki/AoS_and_SoA) (AoS) implementation in the classical Position/Velocity example, depending on the number of variables per entity (different lines) and the number of entities (x axis).
+The figure below compares Forge with an [Array of Structs](https://en.wikipedia.org/wiki/AoS_and_SoA) (AoS) implementation in the classical Position/Velocity example, depending on the number of variables per entity (different lines) and the number of entities (x axis).
 
 {{< html >}}
 <br/>
 <img alt="Benchmarks vs. Array of Structs, light" width="600" class="light" src="./images/aos-light.svg"></img>
 <img alt="Benchmarks vs. Array of Structs, dark" width="600" class="dark" src="./images/aos-dark.svg"></img>
 {{< /html >}}  
-*Benchmarks for the Position/Velocity example, Ark vs. [Array of Structs](https://en.wikipedia.org/wiki/AoS_and_SoA) (AoS). Note that the benchmarks are run on Github CI machines, which have a very large cache. On a normal PC, the advantage of Ark would be even more emphasized. [Source code](https://github.com/mlange-42/ark/tree/main/benchmark/aos).*
+*Benchmarks for the Position/Velocity example, Forge vs. [Array of Structs](https://en.wikipedia.org/wiki/AoS_and_SoA) (AoS). [Source code](https://github.com/cafecito-games/forge/tree/main/benchmark/aos).*
 
 ## World lock
 
@@ -126,14 +126,14 @@ However, this is rarely required as (registered) filters are usually used over a
 
 ## Parallel queries
 
-Ark in general is not thread-safe (see chapter [Design](../design/), section [Limitations](../design#limitations)).
+Forge in general is not thread-safe (see chapter [Design](../design/), section [Limitations](../design#limitations)).
 However, it is possible to execute queries in parallel.
 This is especially useful for two scenarios:
 
 1. Parallel execution of logic/systems that handle distinct sets of entities.
 1. Parallel execution inside a system, partitioning entities using [entity relations](../relations/).
 
-For the second use case, a [stand-alone example](https://github.com/mlange-42/ark/blob/main/examples/parallel_queries/main.go)
+For the second use case, a [stand-alone example](https://github.com/cafecito-games/forge/blob/main/examples/parallel_queries/main.go)
 is available that demonstrates the approach.
 
 It is the user's responsibility to avoid access to the same entities from parallel queries,

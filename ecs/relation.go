@@ -67,7 +67,7 @@ func RelIdx(index int, target Entity) Relation {
 
 // RelID creates a new [Relation] for a component ID.
 //
-// It is used in Ark's unsafe, ID-based API.
+// It is used in Forge's unsafe, ID-based API.
 func RelID(id ID, target Entity) Relation {
 	return Relation{
 		target:    target,

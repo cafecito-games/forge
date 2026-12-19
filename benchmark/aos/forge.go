@@ -3,10 +3,10 @@ package main
 import (
 	"testing"
 
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 )
 
-func ark32Byte(b *testing.B, n int) {
+func forge32Byte(b *testing.B, n int) {
 	world := ecs.NewWorld()
 
 	builder := ecs.NewMap2[Position, Velocity](world)
@@ -31,7 +31,7 @@ func ark32Byte(b *testing.B, n int) {
 	}
 }
 
-func ark64Byte(b *testing.B, n int) {
+func forge64Byte(b *testing.B, n int) {
 	world := ecs.NewWorld()
 
 	builder := ecs.NewMap3[Position, Velocity, Payload32B](world)
@@ -58,7 +58,7 @@ func ark64Byte(b *testing.B, n int) {
 	}
 }
 
-func ark128Byte(b *testing.B, n int) {
+func forge128Byte(b *testing.B, n int) {
 	world := ecs.NewWorld()
 
 	builder := ecs.NewMap4[Position, Velocity, Payload32B, Payload64B](world)
@@ -85,7 +85,7 @@ func ark128Byte(b *testing.B, n int) {
 	}
 }
 
-func ark256Byte(b *testing.B, n int) {
+func forge256Byte(b *testing.B, n int) {
 	world := ecs.NewWorld()
 
 	builder := ecs.NewMap5[Position, Velocity, Payload32B, Payload64B, Payload128B](world)

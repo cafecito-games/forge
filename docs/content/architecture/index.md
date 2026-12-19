@@ -2,11 +2,11 @@
 title = 'Architecture'
 type = 'docs'
 weight = 140
-description = "Ark's internal ECS architecture."
+description = "Forge's internal ECS architecture."
 +++
 
-Ark uses an archetype-based architecture.
-This chapter explains the concept and Ark's take on it.
+Forge uses an archetype-based architecture.
+This chapter explains the concept and Forge's take on it.
 
 ## Archetypes
 
@@ -37,7 +37,7 @@ The second archetype contains all entities with A and C, and their corresponding
   |.|
   |.| <===> [Entity pool]
 ```
-*Illustration of Ark's archetype-based architecture.*
+*Illustration of Forge's archetype-based architecture.*
 
 Each archetype maintains a bitmask that encodes its unique component composition. 
 This compact representation enables fast bitwise comparisons,
@@ -82,7 +82,7 @@ The previous explanation offers a simplified view of archetypes. To fully unders
 
 ### Archetype graph
 
-When components are added to or removed from an entity, the system must locate the corresponding archetype that matches the new component composition. To accelerate this process, Ark uses a dynamic graph of archetype nodes (or just nodes).
+When components are added to or removed from an entity, the system must locate the corresponding archetype that matches the new component composition. To accelerate this process, Forge uses a dynamic graph of archetype nodes (or just nodes).
 The figure below illustrates the concept.
 
 Each arrow represents the transition between two archetypes when a single component is added (solid arrow head)
@@ -116,7 +116,7 @@ Transitions are stored in the nodes with lookup approx. 10 times faster than Go'
 ### Entity relations
 
 Earlier, archetypes were described as flat tables.
-However, with Ark’s [Entity relationships](../relations) feature,
+However, with Forge’s [Entity relationships](../relations) feature,
 archetypes can contain multiple sub-tables, each corresponding to a unique combination of relation targets.
 
 As an example, we have components `A`, `B` and `R`, where `R` is a relation.
@@ -150,7 +150,7 @@ Normal archetype tables without a relation are never removed, because they are n
 For relation archetypes, however, things are different.
 Once a target entity dies, it will never appear again (actually it could, after dying another 4,294,967,294 times).
 
-In Ark, empty tables with a dead target are recycled.
+In Forge, empty tables with a dead target are recycled.
 They are deactivated, but their allocated memory for entities and components is retained.
 When a table in the same archetype, but for another target entity is requested, a recycled table is reused if available.
 To be able to efficiently detect whether a table can be removed,

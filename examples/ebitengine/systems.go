@@ -4,9 +4,9 @@ import (
 	"image/color"
 	"math/rand/v2"
 
+	"github.com/cafecito-games/forge/ecs"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
-	"github.com/mlange-42/ark/ecs"
 )
 
 // CreateStars system initializes the stars.

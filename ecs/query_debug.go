@@ -1,4 +1,4 @@
-//go:build ark_debug
+//go:build forge_debug
 
 package ecs
 

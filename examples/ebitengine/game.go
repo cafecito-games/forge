@@ -1,8 +1,8 @@
 package main
 
 import (
+	"github.com/cafecito-games/forge/ecs"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/mlange-42/ark/ecs"
 )
 
 // LogicSystem interface.

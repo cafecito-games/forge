@@ -2,7 +2,7 @@ package ecs
 
 import "unsafe"
 
-// Unsafe provides access to Ark's unsafe ID-based API.
+// Unsafe provides access to Forge's unsafe ID-based API.
 // Get an instance via [World.Unsafe].
 //
 // The unsafe API is significantly slower than the type-safe API,
@@ -140,8 +140,6 @@ func (u Unsafe) IDs(entity Entity) IDs {
 
 // DumpEntities dumps entity information into an [EntityDump] object.
 // This dump can be used with [Unsafe.LoadEntities] to set the World's entity state.
-//
-// For world serialization with components and resources, see module [github.com/mlange-42/ark-serde].
 func (u Unsafe) DumpEntities() EntityDump {
 	filter := NewFilter0(u.world)
 	query := filter.Query()
@@ -181,8 +179,6 @@ func (u Unsafe) DumpEntities() EntityDump {
 // However, the entities will not have any components.
 //
 // Panics if the world has any dead or alive entities.
-//
-// For world serialization with components and resources, see module [github.com/mlange-42/ark-serde].
 func (u Unsafe) LoadEntities(data *EntityDump) {
 	u.world.checkLocked()
 

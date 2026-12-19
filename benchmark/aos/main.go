@@ -26,22 +26,22 @@ func main() {
 	flag.Parse()
 
 	nValues := []int{100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000}
-	arkFunctions := []func(*testing.B, int){
-		ark32Byte, ark64Byte, ark128Byte, ark256Byte,
+	forgeFunctions := []func(*testing.B, int){
+		forge32Byte, forge64Byte, forge128Byte, forge256Byte,
 	}
 	aosFunctions := []func(*testing.B, int){
 		aos32Byte, aos64Byte, aos128Byte, aos256Byte,
 	}
 
-	modes := [][]func(*testing.B, int){arkFunctions, aosFunctions}
-	names := []string{"Ark", "AoS"}
+	modes := [][]func(*testing.B, int){forgeFunctions, aosFunctions}
+	names := []string{"Forge", "AoS"}
 	colorsLight := map[string]color.RGBA{
-		"Ark": {R: 30, G: 30, B: 30, A: 255},
-		"AoS": {R: 0, G: 107, B: 230, A: 255},
+		"Forge": {R: 30, G: 30, B: 30, A: 255},
+		"AoS":   {R: 0, G: 107, B: 230, A: 255},
 	}
 	colorsDark := map[string]color.RGBA{
-		"Ark": {R: 250, G: 250, B: 250, A: 255},
-		"AoS": {R: 51, G: 173, B: 255, A: 255},
+		"Forge": {R: 250, G: 250, B: 250, A: 255},
+		"AoS":   {R: 51, G: 173, B: 255, A: 255},
 	}
 
 	bytes := []int{32, 64, 128, 256}

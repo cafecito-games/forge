@@ -1,15 +1,15 @@
-module github.com/mlange-42/ark/benchmark
+module github.com/cafecito-games/forge/benchmark
 
 go 1.24
 
 require (
+	github.com/cafecito-games/forge v0.0.0
 	github.com/klauspost/cpuid/v2 v2.3.0
-	github.com/mlange-42/ark v0.4.6
 	github.com/pkg/profile v1.7.0
 	gonum.org/v1/plot v0.16.0
 )
 
-replace github.com/mlange-42/ark v0.4.6 => ..
+replace github.com/cafecito-games/forge => ..
 
 require (
 	codeberg.org/go-fonts/liberation v0.5.0 // indirect

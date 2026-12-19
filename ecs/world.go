@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/mlange-42/ark/ecs/stats"
+	"github.com/cafecito-games/forge/ecs/stats"
 )
 
 // World is the central type holding entity and component data, as well as resources.
@@ -103,7 +103,7 @@ func (w *World) CopyEntity(e Entity) Entity {
 
 // Alive return whether the given entity is alive.
 //
-// In Ark, entities are returned to a pool when they are removed from the world.
+// In Forge, entities are returned to a pool when they are removed from the world.
 // These entities can be recycled, with the same ID ([Entity.ID]), but an incremented generation ([Entity.Gen]).
 // This allows to determine whether an entity held by the user is still alive, despite it was potentially recycled.
 func (w *World) Alive(entity Entity) bool {
@@ -204,7 +204,7 @@ func (w *World) Resources() *Resources {
 	return &w.resources
 }
 
-// Unsafe provides access to Ark's unsafe, ID-based API.
+// Unsafe provides access to Forge's unsafe, ID-based API.
 // For details, see [Unsafe].
 func (w *World) Unsafe() Unsafe {
 	return Unsafe{

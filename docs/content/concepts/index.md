@@ -2,13 +2,13 @@
 title = 'Concepts'
 type = "docs"
 weight = 20
-description = "ECS concepts in Ark."
+description = "ECS concepts in Forge."
 +++
-This chapter gives a brief explanation of ECS concepts and how they are represented in Ark.
+This chapter gives a brief explanation of ECS concepts and how they are represented in Forge.
 
 ## The World
 
-The World ({{< api ecs World >}}) is the central data storage in Ark.
+The World ({{< api ecs World >}}) is the central data storage in Forge.
 It manages and stores entities ({{< api ecs Entity >}}), their [components](#components), as well as [Resources](../resources).
 
 To create a world with default settings, use {{< api ecs NewWorld >}}:
@@ -28,7 +28,7 @@ Discard stored entities when resetting a world. New entities can reuse both the 
 ## Entities
 
 Entities ({{< api ecs Entity >}}) are used to represent the "objects" in a game or simulation.
-In Ark, an entity is just an opaque ID (with an associated current generation) that allows access
+In Forge, an entity is just an opaque ID (with an associated current generation) that allows access
 to [components](#components) associated to it.
 
 Entities without any components can be created through the ({{< api ecs World >}}):
@@ -46,7 +46,7 @@ When dealing with stored entities, it may be required to check whether they are 
 
 {{< code-func concepts_test.go TestEntityAlive >}}
 
-In Ark, entities are returned to a pool when they are removed from the world.
+In Forge, entities are returned to a pool when they are removed from the world.
 These entities can be recycled, with the same ID ({{< api ecs Entity.ID >}}), but an incremented generation ({{< api ecs Entity.Gen >}}).
 This allows to determine whether an entity held by the user is still alive, despite it was potentially recycled.
 
@@ -80,7 +80,7 @@ and only contain closely related state variables that are typically used togethe
 Components can also be labels or tags, which means that they don't contain any data
 but are just used to tag entities, like `Female` and `Male`.
 
-A world can contain up to 256 different component types (64 with build tag `ark_tiny`).
+A world can contain up to 256 different component types (64 with build tag `forge_tiny`).
 
 See chapter [Component operations](../operations) for how to create entities with components,
 adding and removing components, and other details.
@@ -109,10 +109,9 @@ For advanced filters, caching and other details, see chapter [Filters & queries]
 ## Systems
 
 Systems perform the logic of your game or simulation, using queries.
-Ark does not provide systems or a scheduler for them.
+Forge does not provide systems or a scheduler for them.
 You can create your own interface for system, matching your game engine if you are using one.
-Alternatively, [ark-tools](https://github.com/mlange-42/ark-tools) provides systems,
-a scheduler, and other useful stuff for Ark. See there for a full example.
+See the {{< repo "tree/main/examples/systems" "systems example" >}} for one approach.
 
 ## Resources
 
@@ -133,7 +132,7 @@ Entity relationships are a powerful, advanced ECS feature that was first introdu
 They serve the efficient representation of entity hierarchies, groupings, or other relationships.
 
 Relationships can also be realized by storing entities (or lists of entities) in components.
-However, Ark's relations feature allows for more efficiency and more comprehensible logic, as relationships can be used in [queries](#queries).
+However, Forge's relations feature allows for more efficiency and more comprehensible logic, as relationships can be used in [queries](#queries).
 
 Some illustrative examples:
 
@@ -142,7 +141,7 @@ Some illustrative examples:
 - Iterate/get all plants of a certain species.
 - Build hierarchies, like a scene graph.
 
-Compared to Flecs, entity relations in Ark are more limited.
+Compared to Flecs, entity relations in Forge are more limited.
 Each entity can have an arbitrary number of relationships to other entities,
 but for each relation type (i.e. relation component), there can be only one target entity.
 This is primarily a performance consideration.

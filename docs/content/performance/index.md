@@ -2,21 +2,21 @@
 title = 'Performance tips'
 type = "docs"
 weight = 120
-description = "Tips for getting the best performance with Ark."
+description = "Tips for getting the best performance with Forge."
 +++
-Ark is highly optimized and can compete with other mature ECS implementations in terms of performance.
+Forge is highly optimized and can compete with other mature ECS implementations in terms of performance.
 It will probably not get into your way in this regard.
-Experience shows that in simulation built with Ark, ECS code like queries, entity creation etc.
+Experience shows that in simulation built with Forge, ECS code like queries, entity creation etc.
 takes between 5% and 15% of the total CPU time.
 Keep in mind that this is not "on top" of the simulation, but replaces the overhead any other implementation for storing and iterating entities would have.
 Due to its cache-friendliness, [archetype](../architecture)-based ECS can outperform e.g. an [Array of Structs](https://en.wikipedia.org/wiki/AoS_and_SoA) implementation, particularly for simulations with many entities and/or many variables per entity.
 
 Nevertheless, each ECS has its strengths and weaknesses.
-This chapter provides tips on what you should pay attention to in order to get the most out of Ark.
+This chapter provides tips on what you should pay attention to in order to get the most out of Forge.
 
 ## Optimized for Iteration
 
-Being an [archetype](../architecture)-based ECS, Ark is optimized for queries and iteration.
+Being an [archetype](../architecture)-based ECS, Forge is optimized for queries and iteration.
 Adding and removing components is comparatively costly with this architecture,
 because components must be moved around between archetypes.
 The runtime difference between accessing a component and adding/removing a component is at least one order of magnitude.
@@ -78,7 +78,7 @@ which would be slower.
 
 As explained above, operations like adding and removing components or creating entities are relatively
 costly in an [archetype](../architecture)-based ECS.
-However, Ark provides some optimizations here,
+However, Forge provides some optimizations here,
 and following a few principles can help keeping the performance cost at a minimum.
 
 ### Avoiding
@@ -112,7 +112,7 @@ This also requires only a single transition between archetypes.
 
 ### Batching
 
-Ark provides batched variants of all operations like creating entities, adding and removing components, etc.
+Forge provides batched variants of all operations like creating entities, adding and removing components, etc.
 Batching can speed up operations by up to an order of magnitude.
 It allows for bulk allocation of component memory and entities,
 and cuts off the overhead that is otherwise required for each entity, repeatedly. 

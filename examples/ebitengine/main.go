@@ -1,4 +1,4 @@
-// Demonstrates how to use Ark with the [Ebiten] game engine.
+// Demonstrates how to use Forge with the [Ebiten] game engine.
 // Uses the [Stars] example from the Ebiten docs.
 //
 // On Linux and MacOS, you nee a C compiler to run this example.
@@ -11,8 +11,8 @@ package main
 import (
 	"log"
 
+	"github.com/cafecito-games/forge/ecs"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/mlange-42/ark/ecs"
 )
 
 func main() {

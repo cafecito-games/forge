@@ -2,13 +2,11 @@
 title = 'Tools'
 type = "docs"
 weight = 150
-description = "External tools for Ark."
+description = "External tools for Forge."
 +++
 
-A number of tools has been created for Ark.
+The [systems example](https://github.com/cafecito-games/forge/tree/main/examples/systems)
+shows how to build a scheduler with Forge. The [Ebitengine example](https://github.com/cafecito-games/forge/tree/main/examples/ebitengine)
+shows how to integrate Forge with a game loop.
 
-If you wrote a tool and want it to be included here, please [open an issue](https://github.com/mlange-42/ark/issues/new) on GitHub.
-
-- [ark-serde](https://github.com/mlange-42/ark-serde) provides JSON serialization and deserialization for Ark's World.
-- [ark-tools](https://github.com/mlange-42/ark-tools) provides systems, a scheduler, and other useful stuff for Ark.
-- [ark-pixel](https://github.com/mlange-42/ark-pixel) provides OpenGL graphics and live plots via the [Pixel](https://github.com/gopxl/pixel) game engine.
+Tools built for Ark use a different Go module. Check their imports before integrating them with Forge.

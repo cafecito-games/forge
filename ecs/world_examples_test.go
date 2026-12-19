@@ -3,7 +3,7 @@ package ecs_test
 import (
 	"time"
 
-	"github.com/mlange-42/ark/ecs"
+	"github.com/cafecito-games/forge/ecs"
 )
 
 func ExampleNewWorld() {

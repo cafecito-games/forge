@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"unsafe"
 
-	"github.com/mlange-42/ark/ecs/stats"
+	"github.com/cafecito-games/forge/ecs/stats"
 )
 
 // tableID is the type of table IDs.
