@@ -21,24 +21,45 @@ func (b *buffers[T]) reset(n int) {
 }
 
 type dirty struct {
-	local  buffers[ecs.Entity]
-	seen   map[ecs.Entity]struct{}
-	merged []ecs.Entity
+	local      buffers[ecs.Entity]
+	seen       []ecs.Entity
+	collisions map[ecs.Entity]struct{}
+	merged     []ecs.Entity
 }
 
 // unique runs on the owner. The order is partition index, then emission order.
 func (d *dirty) unique() []ecs.Entity {
-	if d.seen == nil {
-		d.seen = make(map[ecs.Entity]struct{})
+	// Bound scratch by emissions, even for a sparse world with large IDs.
+	n := 0
+	for _, slot := range d.local {
+		n += len(slot)
 	}
-	clear(d.seen)
+	if cap(d.seen) < n {
+		d.seen = make([]ecs.Entity, n)
+	}
+	seen := d.seen[:n]
+	clear(seen)
+	clear(d.collisions)
 	d.merged = d.merged[:0]
 	for _, slot := range d.local {
 		for _, e := range slot {
-			if _, ok := d.seen[e]; ok {
+			cell := &seen[uint(e.ID())%uint(n)]
+			if !e.IsZero() && *cell == e {
 				continue
 			}
-			d.seen[e] = struct{}{}
+			if !e.IsZero() && cell.IsZero() {
+				*cell = e
+			} else {
+				// Preserve recycled generations, collisions and invalid zero handles
+				// (which the tracker must reject instead of silently skipping).
+				if d.collisions == nil {
+					d.collisions = make(map[ecs.Entity]struct{})
+				}
+				if _, ok := d.collisions[e]; ok {
+					continue
+				}
+				d.collisions[e] = struct{}{}
+			}
 			d.merged = append(d.merged, e)
 		}
 	}
