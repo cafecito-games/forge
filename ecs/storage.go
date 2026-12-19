@@ -662,6 +662,12 @@ func (s *storage) getBatchTables(batch *Batch) []tableID {
 		if cache == nil || cache.filter != batch.filter {
 			panic("invalid cached filter")
 		}
+		if len(batch.relations) > 0 {
+			arches := s.componentIndex[batch.relations[0].component.id]
+			if len(cache.tables.tables) > 4*len(arches) {
+				return s.indexedBatchTables(arches, cache, batch.relations)
+			}
+		}
 		for _, tableID := range cache.tables.tables {
 			table := &s.tables[tableID]
 			if table.Len() == 0 {
@@ -694,6 +700,31 @@ func (s *storage) getBatchTables(batch *Batch) []tableID {
 				continue
 			}
 			tables = append(tables, tab)
+		}
+	}
+	return tables
+}
+
+// indexedBatchTables uses the dynamic target index, then checks both
+// registration-time and additional constraints before any table is mutated.
+func (s *storage) indexedBatchTables(arches []archetypeID, cache *cacheEntry, relations []relationID) []tableID {
+	tables := s.slices.tables
+	for _, id := range arches {
+		arch := &s.archetypes[id]
+		if !cache.filter.matches(&arch.mask) {
+			continue
+		}
+		candidates := arch.GetTables(relations)
+		for i := 1; i < len(relations); i++ {
+			if other := arch.GetTables(relations[i:]); len(other) < len(candidates) {
+				candidates = other
+			}
+		}
+		for _, tab := range candidates {
+			t := &s.tables[tab]
+			if t.len > 0 && t.Matches(relations) && t.Matches(cache.relations) {
+				tables = append(tables, tab)
+			}
 		}
 	}
 	return tables
