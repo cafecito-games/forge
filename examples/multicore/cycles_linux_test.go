@@ -49,7 +49,7 @@ func measure(t *testing.T, name string, build func() cycle) {
 	if err != nil || n < 1 {
 		t.Fatal("invalid MC_TICKS")
 	}
-	for range 20 {
+	for range 40 {
 		c.step()
 	}
 	samples := make([]time.Duration, n)

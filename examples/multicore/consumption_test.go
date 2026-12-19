@@ -40,7 +40,9 @@ const (
 )
 
 func newPipeline() *pipeline {
-	w := ecs.NewWorld()
+	return pipelineIn(ecs.NewWorld())
+}
+func pipelineIn(w *ecs.World) *pipeline {
 	m := ecs.NewMap2[follower, goal](w)
 	p := &pipeline{
 		filter: ecs.NewFilter2[follower, goal](w),
@@ -87,6 +89,10 @@ func (p *pipeline) collect(size int, dispatch ecs.RangeDispatch) {
 }
 
 func (p *pipeline) sort(parts buffers[request]) {
+	p.keys(parts)
+	p.rank()
+}
+func (p *pipeline) keys(parts buffers[request]) {
 	p.order = p.order[:0]
 	for _, part := range parts {
 		for i := range part {
@@ -94,12 +100,18 @@ func (p *pipeline) sort(parts buffers[request]) {
 			p.order = append(p.order, priority{r.id, r})
 		}
 	}
+}
+func (p *pipeline) rank() {
 	slices.SortFunc(p.order, func(a, b priority) int { return cmp.Compare(a.id, b.id) })
 }
 
 // Resolve against the live reservations. Each follower chooses the cheapest
 // unclaimed tile in a 16x16 neighborhood within its target's 32x32 block.
 func (p *pipeline) resolve() {
+	p.claim()
+	p.release()
+}
+func (p *pipeline) claim() {
 	for _, key := range p.order {
 		r := key.ref
 		actor := p.actors.Get(r.actor)
@@ -121,6 +133,8 @@ func (p *pipeline) resolve() {
 		actor.Revision++
 		actor.Timer = cost
 	}
+}
+func (p *pipeline) release() {
 	for _, key := range p.order {
 		actor := p.actors.Get(key.ref.actor)
 		p.cells[actor.Path[1]].reserved = false
