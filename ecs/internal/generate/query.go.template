@@ -220,16 +220,16 @@ func (q *Query{{.}}{{$genericsShort}}) setTable(index int32, table *table) {
 // Range{{.}} is a private row cursor valid only during a [Filter{{.}}.Ranges] callback.
 // Use Next before reading Entity{{if .}} or Get{{end}}.
 type Range{{.}}{{$generics}} struct {
- rangeRows
- {{- range $upper}}
- col{{.}} []{{.}}
- {{- end}}
+	rangeRows
+	{{- range $upper}}
+	col{{.}} []{{.}}
+	{{- end}}
 }
 
 {{if . -}}
 // Get returns the current components. Do not retain pointers beyond the callback.
 func (r *Range{{.}}{{$genericsShort}}) Get() {{$return}} {
- return {{range $i,$v := $upper}}{{if $i}}, {{end}}&r.col{{$v}}[r.row]{{end}}
+	return {{range $i, $v := $upper}}{{if $i}}, {{end}}&r.col{{$v}}[r.row]{{end}}
 }
 {{end}}
 // Ranges visits contiguous, disjoint partitions of at most size rows each.
@@ -237,21 +237,23 @@ func (r *Range{{.}}{{$genericsShort}}) Get() {{$return}} {
 // scheduling, panic and ownership requirements. Returning early from visit
 // skips only the rest of that partition. Size must be positive.
 func (f *Filter{{.}}{{$genericsShort}}) Ranges(size int, dispatch RangeDispatch, visit func(int, Range{{.}}{{$genericsShort}}), rel ...Relation) {
- q:=f.Query(rel...)
- defer q.Close()
- plan:=planRanges(size,q.Count(),func()*table{
- if !q.NextTable(){panic("range table count mismatch")}
- return q.table
- })
- dispatch(len(plan),func(i int){
- span:=plan[i]
- visit(i,Range{{.}}{{$genericsShort}}{
- rangeRows:span.rows(),
- {{- range $i,$v := $upper}}
- col{{$v}}:rangeColumn[{{$v}}](span,f.components[{{$i}}]),
- {{- end}}
- })
- })
+	q := f.Query(rel...)
+	defer q.Close()
+	plan := planRanges(size, q.Count(), func() *table {
+		if !q.NextTable() {
+			panic("range table count mismatch")
+		}
+		return q.table
+	})
+	dispatch(len(plan), func(i int) {
+		span := plan[i]
+		visit(i, Range{{.}}{{$genericsShort}}{
+			rangeRows: span.rows(),
+			{{- range $i, $v := $upper}}
+			col{{$v}}: rangeColumn[{{$v}}](span, f.components[{{$i}}]),
+			{{- end}}
+		})
+	})
 }
 
 {{end -}}

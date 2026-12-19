@@ -102,3 +102,19 @@ func TestRangeLifetime(t *testing.T) {
 	expectEqual(t, 1, calls)
 	expectEqual(t, int16(42), *NewMap1[int16](w).Get(e))
 }
+
+func TestRangeFixedRelations(t *testing.T) {
+	w := NewWorld()
+	m := NewMap2[int, ChildOf](w)
+	first, second := w.NewEntity(), w.NewEntity()
+	m.NewBatch(5, new(int), &ChildOf{}, RelIdx(1, first))
+	m.NewBatch(7, new(int), &ChildOf{}, RelIdx(1, second))
+	filter := NewFilter1[int](w).With(C[ChildOf]()).Relations(Rel[ChildOf](first)).Register()
+	count := 0
+	filter.Ranges(2, serialRanges, func(_ int, r Range1[int]) {
+		for r.Next() {
+			count++
+		}
+	})
+	expectEqual(t, 5, count)
+}
