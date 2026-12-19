@@ -5,6 +5,7 @@
 ### Added
 
 - Reserve the world entity index independently of table sizes with World.ReserveEntities.
+- Initialize batches with Layout.NewBatchFn and discard the whole batch if initialization panics.
 
 ### Changed
 

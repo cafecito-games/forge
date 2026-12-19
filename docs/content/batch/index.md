@@ -38,3 +38,15 @@ Component batch operations take an {{< api ecs Batch >}} filter as an argument t
 Entities can be removed in batches using {{< api ecs World.RemoveEntities >}}:
 
 {{< code-func batch_test.go TestRemoveEntities >}}
+
+## Batch spawning with a layout
+
+Declare slots once and initialize the final table directly.
+
+{{< code-func batch_test.go TestLayoutBatch >}}
+
+Each row is valid only for its own callback. The world stays structurally locked.
+Until all callbacks return, queries see only the old population. An initializer
+panic clears pending rows, consumes no IDs and fires no events. Capacity growth
+and side effects in your own code remain. Creation observers see the whole batch.
+If an observer panics, the entities stay committed and later observers may not run.

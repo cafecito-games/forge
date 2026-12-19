@@ -82,3 +82,13 @@ func TestRemoveEntities(t *testing.T) {
 		fmt.Println("Removing", entity)
 	})
 }
+
+func TestLayoutBatch(t *testing.T) {
+	positions := []Position{{X: 1, Y: 2}, {X: 3, Y: 4}}
+	builder := ecs.NewLayoutBuilder(world)
+	pos := ecs.SlotFor[Position](builder)
+	players := builder.Build()
+	players.NewBatchFn(len(positions), func(i int, row ecs.InitRow) {
+		pos.Set(row, positions[i])
+	})
+}
