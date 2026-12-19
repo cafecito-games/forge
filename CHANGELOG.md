@@ -4,6 +4,18 @@
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Performance
+
+### Breaking Changes
+
+## [v0.3.0](https://github.com/cafecito-games/forge/releases/tag/v0.3.0) - 2026-12-19
+
+### Added
+
 - Read each changed entity once per interval with ChangeTracker.SinceUnique.
 - Reserve the world entity index independently of table sizes with World.ReserveEntities.
 - Allocate a new layout table at its expected population with LayoutBuilder.BuildWithCapacity.
@@ -13,13 +25,9 @@
 
 - World.Stats now excludes internal component tracker subscriptions from the observer count. Relation target observers still count.
 
-### Fixed
-
 ### Performance
 
 - Dispatch component events directly to matching change trackers in worlds tracking many types.
-
-### Breaking Changes
 
 ## [v0.2.0](https://github.com/cafecito-games/forge/releases/tag/v0.2.0) - 2026-12-19
 
