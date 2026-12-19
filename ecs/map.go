@@ -293,3 +293,9 @@ func (m *Map[T]) SetRelationBatch(batch Batch, target Entity, fn func(entity Ent
 	m.relations = toRelation(m.world, target, m.id, m.relations)
 	setRelationsBatch(m.world, &batch, fn, m.relations)
 }
+
+// Borrow returns a temporary reference with lifetime checks under forge_debug.
+// Like Get it panics for a dead entity. A missing component yields a nil pointer on dereference.
+func (m *Map[T]) Borrow(e Entity) Borrow[T] {
+	return borrow(m.world, e, m.id, m.Get(e))
+}

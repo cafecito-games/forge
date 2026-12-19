@@ -67,3 +67,26 @@ Duplicate types and relations panic. Only use slots from this builder during the
 Forge locks structural changes and keeps the new row out of queries until the callback returns.
 Omitted components start at zero. A panic discards the row without firing observers.
 On success, creation observers see the initialized entity.
+
+## Checking temporary component references
+
+Map and Map1 offer Borrow for code that calls helpers between accesses.
+
+```go
+ref := health.Borrow(e)
+before := ref.Get().Current
+runEffects(world)
+if world.Alive(e) && health.Has(e) {
+    ref = health.Borrow(e)
+    ref.Get().Current = before - damage
+}
+```
+
+Run with `-tags forge_debug` to diagnose stale calls to Get. Resizing a table
+or removing any row invalidates every borrow from that table, even when your row
+did not move. Ordinary writes and mutations of unrelated tables leave it valid.
+Borrow panics for a dead entity. For a missing component, Get returns nil.
+
+In regular builds Get returns the original pointer. Saving that pointer also
+bypasses all later checks in debug builds. Re-borrow after structural work and
+keep using normal synchronization for concurrent access.

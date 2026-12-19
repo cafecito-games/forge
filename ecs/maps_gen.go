@@ -132,6 +132,12 @@ func (m *Map1[A]) NewBatchFn(count int, fn func(Entity, *A), rel ...Relation) {
 	}
 }
 
+// Borrow returns a temporary reference with lifetime checks under forge_debug.
+// Like Get it panics for a dead entity. A missing component yields a nil pointer on dereference.
+func (m *Map1[A]) Borrow(e Entity) Borrow[A] {
+	return borrow(m.world, e, m.ids[0], m.Get(e))
+}
+
 // Get returns the mapped components for the given entity.
 //
 // Return nil for components the entity is missing.
