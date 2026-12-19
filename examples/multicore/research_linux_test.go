@@ -50,6 +50,10 @@ func TestSchedule(t *testing.T) {
 			}
 			defer a.close()
 		}
+		spin := newTeam(p, false)
+		spin.spin = true
+		defer spin.close()
+		modes = append(modes, scanMode{"spin1024", 1024, spin.dispatch})
 		for _, m := range modes {
 			if m.dispatch != nil {
 				measure(t, fmt.Sprintf("empty/%t/%s", lock, m.name), func() cycle {

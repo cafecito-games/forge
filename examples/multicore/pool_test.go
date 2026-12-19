@@ -13,6 +13,7 @@ type team struct {
 	busy     atomic.Bool
 	workers  sync.WaitGroup
 	delegate bool
+	spin     bool
 }
 type batch struct {
 	run     func(int)
@@ -20,6 +21,7 @@ type batch struct {
 	next    atomic.Int64
 	failed  atomic.Bool
 	failure any
+	left    atomic.Int32
 	done    sync.WaitGroup
 }
 
@@ -47,6 +49,9 @@ func newTeam(p int, delegate bool) *team {
 		t.workers.Go(func() {
 			for b := range t.queue {
 				b.work()
+				if t.spin {
+					b.left.Add(-1)
+				}
 				b.done.Done()
 			}
 		})
@@ -68,12 +73,22 @@ func (t *team) dispatch(n int, run func(int)) {
 		n--
 	}
 	k := min(n, cap(t.queue))
+	if t.spin {
+		b.left.Store(int32(k))
+	}
 	b.done.Add(k)
 	for range k {
 		t.queue <- b
 	}
 	if !t.delegate {
 		b.work()
+	}
+	if t.spin {
+		for range 4096 {
+			if b.left.Load() == 0 {
+				break
+			}
+		}
 	}
 	b.done.Wait()
 	b.run = nil

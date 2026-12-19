@@ -42,3 +42,26 @@ specialization is invalid with changing costs or other reservations.
 Challenge it separately with rebuild costs. Avoid per-entry modulus by
 slicing repeated immutable indices, then test projection against that
 stronger baseline. Actual spatial maintenance remains unmeasured.
+
+## C and D
+
+At 9d9b4ce P4 crowded 200 projection p50 µs indexed 1219, serial 3323,
+relations 1019, ranges 1017, persistent 1023, shard memo 523, eager
+305, demand 400. In mixed cycles slicing a doubled ring cut discovery
+from 1018 to 0.72 mean. Relative to this indexed path, demand reduced
+projection from 1191 to 212 but movement rose from 414 to 538. Mixed
+p50/p99 indexed 1627/2287, pool 1465/2671, eager 930/1459, demand
+854/1462. Test both reuse strategies, current-work cutoffs and publication
+by buffer exchange (copy still ~154 µs). No persistent pool default.
+
+At the grid commit P4, 32×32 cells, 3×3 clipped neighborhoods, 25%
+crowded, 200 concurrent views, 12k subjects. Rebuild slices / count
+and scatter / edit sorted memberships p50 µs for 120 moves 61/64/57,
+12k moves 72/80/1181. The edit maintenance mean alone rose from 10 to
+995. Mixed with one dense tick in 16, grid share 74/1280 mean for
+slices, p99 1705/1772/1822 respectively. Little headroom and a bad
+dense tail. Keep simple bins. Eager projection with bins got 1455.
+At this revision 4096 polls before parking vs ordinary participating
+team, locked 1024: residual join 6.98 vs 6.85, CPU 453 vs 441,
+p99 691 vs 533. Unlocked 1.92 vs 1.10, CPU 534 vs 624, p99 995 vs
+925. No consistent reason to spin.

@@ -38,6 +38,7 @@ func (c *choices) claim(p *pipeline) {
 }
 
 type simulation struct {
+	grid *grid
 	projection
 	w               *ecs.World
 	m               bindings
@@ -71,6 +72,9 @@ func newSim(n int, layout, mode string) *simulation {
 	}
 	s.tracker = ecs.NewChangeTracker[revision](w, size/2)
 	s.cursor = s.tracker.Cursor()
+	if layout == "grid" {
+		s.grid = newGrid(size, mode)
+	}
 	s.setup()
 	return s
 }
@@ -135,6 +139,15 @@ func (s *simulation) deliver() {
 	}
 }
 func (s *simulation) discover() {
+	if s.grid != nil {
+		count := len(s.ids) / 100
+		if s.tick%16 == 1 {
+			count = len(s.ids)
+		}
+		s.grid.update(s.tick, count)
+		s.neighbors()
+		return
+	}
 	n := len(s.ids)
 	width := n / 4
 	if s.layout == "far" || s.layout == "burst" && s.tick%16 != 1 {
@@ -244,5 +257,14 @@ func TestProjectionOracle(t *testing.T) {
 			s.verify()
 		}
 		s.close()
+	}
+}
+
+func TestGridTick(t *testing.T) {
+	if os.Getenv("MC_TICKS") == "" {
+		t.Skip()
+	}
+	for _, mode := range []string{"bins", "flat", "edit", "eager"} {
+		runSim(t, "mixed/grid/"+mode, 200, "grid", mode, false)
 	}
 }
