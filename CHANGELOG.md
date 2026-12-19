@@ -4,6 +4,8 @@
 
 ### Added
 
+- Reserve the world entity index independently of table sizes with World.ReserveEntities.
+
 ### Changed
 
 ### Fixed

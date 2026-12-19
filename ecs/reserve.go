@@ -41,3 +41,29 @@ func (w *World) reserve(ids []ID, total int) {
 		t.adjustCapacity(uint32(total))
 	}
 }
+
+// ReserveEntities ensures index space for total live entities across all tables.
+// It does not create entities or resize tables. Existing component pointers and
+// borrows stay valid. Reset and Shrink retain the space. Like other structural
+// operations it requires an unlocked world. Negative or overflowing totals panic.
+func (w *World) ReserveEntities(total int) {
+	w.checkLocked()
+	if total < 0 || uint64(total) > math.MaxUint32-reservedEntities || total > math.MaxInt/int(entityIndexSize)-reservedEntities {
+		panic("invalid entity index capacity")
+	}
+	s := &w.storage
+	capacity := total + reservedEntities
+	if capacity > cap(s.entities) {
+		// Reset keeps generation history beyond len. Preserve it so an ID
+		// recycled after growth cannot make a pre-reset handle live again.
+		n := max(len(s.entities), s.entityPool.highWater)
+		entries := make([]entityIndex, n, capacity)
+		copy(entries, s.entities[:n])
+		s.entities = entries[:len(s.entities)]
+	}
+	if capacity > cap(s.isTarget) {
+		targets := make([]bool, len(s.isTarget), capacity)
+		copy(targets, s.isTarget)
+		s.isTarget = targets
+	}
+}
