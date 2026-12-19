@@ -672,11 +672,18 @@ func (s *storage) getBatchTables(batch *Batch) []tableID {
 		if cache == nil || cache.filter != batch.filter {
 			panic("invalid cached filter")
 		}
-		if len(batch.relations) > 0 {
-			arches := s.componentIndex[batch.relations[0].component.id]
-			if len(cache.tables.tables) > 4*len(arches) {
-				return s.indexedBatchTables(arches, cache, batch.relations)
+		if len(batch.relations) == 0 {
+			// All target constraints have already been checked at registration.
+			for _, id := range cache.tables.tables {
+				if s.tables[id].len > 0 {
+					tables = append(tables, id)
+				}
 			}
+			return tables
+		}
+		arches := s.componentIndex[batch.relations[0].component.id]
+		if len(cache.tables.tables) > 4*len(arches) {
+			return s.indexedBatchTables(arches, cache, batch.relations)
 		}
 		for _, tableID := range cache.tables.tables {
 			table := &s.tables[tableID]
@@ -703,6 +710,10 @@ func (s *storage) getBatchTables(batch *Batch) []tableID {
 			continue
 		}
 
+		if len(batch.relations) == 0 {
+			tables = append(tables, archetype.tables.tables...)
+			continue
+		}
 		tableIDs := archetype.GetTables(batch.relations)
 		for _, tab := range tableIDs {
 			table := &s.tables[tab]
