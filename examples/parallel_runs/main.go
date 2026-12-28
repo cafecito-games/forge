@@ -67,7 +67,7 @@ func runSimulation(w *ecs.World) {
 	w.Reset()
 
 	// Create 10k entities, each with a countdown.
-	builder := ecs.NewMap1[Countdown](w)
+	builder := w.Map1[Countdown]()
 	counter := 0
 	builder.NewBatchFn(10_000, func(entity ecs.Entity, countdown *Countdown) {
 		countdown.Remaining = counter/10 + 1000
@@ -78,7 +78,7 @@ func runSimulation(w *ecs.World) {
 	toRemove := []ecs.Entity{}
 
 	// Filter for querying entities with Countdown.
-	filter := ecs.NewFilter1[Countdown](w)
+	filter := w.Filter1[Countdown]()
 
 	// Run until there are no more entities.
 	for {

@@ -31,6 +31,12 @@ func (*Filter0) New(world *World) *Filter0 {
 	return NewFilter0(world)
 }
 
+// Filter0 creates a new [Filter0] for this world.
+// It is equivalent to [NewFilter0].
+func (w *World) Filter0() *Filter0 {
+	return NewFilter0(w)
+}
+
 // NewFilter0 creates a new [Filter0].
 //
 // Use [Filter0.Query] to obtain a [Query0].
@@ -237,6 +243,12 @@ func (*Filter1[A]) New(world *World) *Filter1[A] {
 	return NewFilter1[A](world)
 }
 
+// Filter1 creates a new [Filter1] for this world.
+// It is equivalent to [NewFilter1].
+func (w *World) Filter1[A any]() *Filter1[A] {
+	return NewFilter1[A](w)
+}
+
 // NewFilter1 creates a new [Filter1].
 //
 // Use [Filter1.Query] to obtain a [Query1].
@@ -440,6 +452,12 @@ type Filter2[A any, B any] struct {
 // It is a helper method, intended to avoid repeated listing of type parameters.
 func (*Filter2[A, B]) New(world *World) *Filter2[A, B] {
 	return NewFilter2[A, B](world)
+}
+
+// Filter2 creates a new [Filter2] for this world.
+// It is equivalent to [NewFilter2].
+func (w *World) Filter2[A any, B any]() *Filter2[A, B] {
+	return NewFilter2[A, B](w)
 }
 
 // NewFilter2 creates a new [Filter2].
@@ -652,6 +670,12 @@ type Filter3[A any, B any, C any] struct {
 // See [Filter2.New] for an example.
 func (*Filter3[A, B, C]) New(world *World) *Filter3[A, B, C] {
 	return NewFilter3[A, B, C](world)
+}
+
+// Filter3 creates a new [Filter3] for this world.
+// It is equivalent to [NewFilter3].
+func (w *World) Filter3[A any, B any, C any]() *Filter3[A, B, C] {
+	return NewFilter3[A, B, C](w)
 }
 
 // NewFilter3 creates a new [Filter3].
@@ -867,6 +891,12 @@ type Filter4[A any, B any, C any, D any] struct {
 // See [Filter2.New] for an example.
 func (*Filter4[A, B, C, D]) New(world *World) *Filter4[A, B, C, D] {
 	return NewFilter4[A, B, C, D](world)
+}
+
+// Filter4 creates a new [Filter4] for this world.
+// It is equivalent to [NewFilter4].
+func (w *World) Filter4[A any, B any, C any, D any]() *Filter4[A, B, C, D] {
+	return NewFilter4[A, B, C, D](w)
 }
 
 // NewFilter4 creates a new [Filter4].
@@ -1085,6 +1115,12 @@ type Filter5[A any, B any, C any, D any, E any] struct {
 // See [Filter2.New] for an example.
 func (*Filter5[A, B, C, D, E]) New(world *World) *Filter5[A, B, C, D, E] {
 	return NewFilter5[A, B, C, D, E](world)
+}
+
+// Filter5 creates a new [Filter5] for this world.
+// It is equivalent to [NewFilter5].
+func (w *World) Filter5[A any, B any, C any, D any, E any]() *Filter5[A, B, C, D, E] {
+	return NewFilter5[A, B, C, D, E](w)
 }
 
 // NewFilter5 creates a new [Filter5].
@@ -1306,6 +1342,12 @@ type Filter6[A any, B any, C any, D any, E any, F any] struct {
 // See [Filter2.New] for an example.
 func (*Filter6[A, B, C, D, E, F]) New(world *World) *Filter6[A, B, C, D, E, F] {
 	return NewFilter6[A, B, C, D, E, F](world)
+}
+
+// Filter6 creates a new [Filter6] for this world.
+// It is equivalent to [NewFilter6].
+func (w *World) Filter6[A any, B any, C any, D any, E any, F any]() *Filter6[A, B, C, D, E, F] {
+	return NewFilter6[A, B, C, D, E, F](w)
 }
 
 // NewFilter6 creates a new [Filter6].
@@ -1530,6 +1572,12 @@ type Filter7[A any, B any, C any, D any, E any, F any, G any] struct {
 // See [Filter2.New] for an example.
 func (*Filter7[A, B, C, D, E, F, G]) New(world *World) *Filter7[A, B, C, D, E, F, G] {
 	return NewFilter7[A, B, C, D, E, F, G](world)
+}
+
+// Filter7 creates a new [Filter7] for this world.
+// It is equivalent to [NewFilter7].
+func (w *World) Filter7[A any, B any, C any, D any, E any, F any, G any]() *Filter7[A, B, C, D, E, F, G] {
+	return NewFilter7[A, B, C, D, E, F, G](w)
 }
 
 // NewFilter7 creates a new [Filter7].
@@ -1757,6 +1805,12 @@ type Filter8[A any, B any, C any, D any, E any, F any, G any, H any] struct {
 // See [Filter2.New] for an example.
 func (*Filter8[A, B, C, D, E, F, G, H]) New(world *World) *Filter8[A, B, C, D, E, F, G, H] {
 	return NewFilter8[A, B, C, D, E, F, G, H](world)
+}
+
+// Filter8 creates a new [Filter8] for this world.
+// It is equivalent to [NewFilter8].
+func (w *World) Filter8[A any, B any, C any, D any, E any, F any, G any, H any]() *Filter8[A, B, C, D, E, F, G, H] {
+	return NewFilter8[A, B, C, D, E, F, G, H](w)
 }
 
 // NewFilter8 creates a new [Filter8].

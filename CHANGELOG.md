@@ -5,6 +5,8 @@
 ### Added
 
 - Install the Forge ECS skill with `npx skills` to help coding agents set up Forge, write systems and audit existing projects.
+- Create mappers, filters and exchanges from the world with generic methods such as `world.Map2[Position, Velocity]()`, `world.Filter2[Position, Velocity]()` and `world.Exchange1[Position]()`. The existing constructor functions still work.
+- Access resources with World.Resource, World.GetResource and World.AddResource, and declare layout slots with LayoutBuilder.SlotFor.
 
 ### Changed
 

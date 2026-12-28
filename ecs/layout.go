@@ -43,6 +43,12 @@ func SlotFor[T any](b *LayoutBuilder) Slot[T] {
 	return Slot[T]{state: s, id: id}
 }
 
+// SlotFor declares T in this layout. It panics for duplicates, relations or a finalized builder.
+// It is equivalent to the function [SlotFor].
+func (b *LayoutBuilder) SlotFor[T any]() Slot[T] {
+	return SlotFor[T](b)
+}
+
 // Layout creates entities with a fixed component set. It survives [World.Reset].
 type Layout struct{ state *layoutState }
 

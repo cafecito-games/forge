@@ -22,7 +22,7 @@ func main() {
 	// Create a non-ECS grid data structure,
 	// and add it as a resource.
 	grid := NewGrid(15, 20)
-	ecs.AddResource(world, &grid)
+	world.AddResource(&grid)
 
 	// Create entities on the grid.
 	createGridEntities(world, 100)
@@ -33,11 +33,11 @@ func main() {
 
 func run(world *ecs.World) {
 	// Get the grid resource.
-	gridRes := ecs.NewResource[Grid](world)
+	gridRes := world.Resource[Grid]()
 	grid := gridRes.Get()
 
 	// Create a mapper for component access.
-	mapper := ecs.NewMap1[CellCoord](world)
+	mapper := world.Map1[CellCoord]()
 
 	// Print coords of entities in the grid.
 	b := strings.Builder{}
@@ -62,11 +62,11 @@ func run(world *ecs.World) {
 
 func createGridEntities(world *ecs.World, count int) {
 	// Get the grid resource.
-	gridRes := ecs.NewResource[Grid](world)
+	gridRes := world.Resource[Grid]()
 	grid := gridRes.Get()
 
 	// Create a mapper as a builder.
-	builder := ecs.NewMap1[CellCoord](world)
+	builder := world.Map1[CellCoord]()
 
 	// Put some entities into the grid.
 	cnt := 0

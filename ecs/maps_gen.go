@@ -24,6 +24,12 @@ func (*Map1[A]) New(world *World) *Map1[A] {
 	return NewMap1[A](world)
 }
 
+// Map1 creates a new [Map1] for this world.
+// It is equivalent to [NewMap1].
+func (w *World) Map1[A any]() *Map1[A] {
+	return NewMap1[A](w)
+}
+
 // NewMap1 creates a new [Map1].
 //
 // See also [Map1.New] for a shortcut when constructing an already defined instance.
@@ -329,6 +335,12 @@ type Map2[A any, B any] struct {
 // It is a helper method, intended to avoid repeated listing of type parameters.
 func (*Map2[A, B]) New(world *World) *Map2[A, B] {
 	return NewMap2[A, B](world)
+}
+
+// Map2 creates a new [Map2] for this world.
+// It is equivalent to [NewMap2].
+func (w *World) Map2[A any, B any]() *Map2[A, B] {
+	return NewMap2[A, B](w)
 }
 
 // NewMap2 creates a new [Map2].
@@ -651,6 +663,12 @@ type Map3[A any, B any, C any] struct {
 // See [Map2.New] for an example.
 func (*Map3[A, B, C]) New(world *World) *Map3[A, B, C] {
 	return NewMap3[A, B, C](world)
+}
+
+// Map3 creates a new [Map3] for this world.
+// It is equivalent to [NewMap3].
+func (w *World) Map3[A any, B any, C any]() *Map3[A, B, C] {
+	return NewMap3[A, B, C](w)
 }
 
 // NewMap3 creates a new [Map3].
@@ -989,6 +1007,12 @@ type Map4[A any, B any, C any, D any] struct {
 // See [Map2.New] for an example.
 func (*Map4[A, B, C, D]) New(world *World) *Map4[A, B, C, D] {
 	return NewMap4[A, B, C, D](world)
+}
+
+// Map4 creates a new [Map4] for this world.
+// It is equivalent to [NewMap4].
+func (w *World) Map4[A any, B any, C any, D any]() *Map4[A, B, C, D] {
+	return NewMap4[A, B, C, D](w)
 }
 
 // NewMap4 creates a new [Map4].
@@ -1343,6 +1367,12 @@ type Map5[A any, B any, C any, D any, E any] struct {
 // See [Map2.New] for an example.
 func (*Map5[A, B, C, D, E]) New(world *World) *Map5[A, B, C, D, E] {
 	return NewMap5[A, B, C, D, E](world)
+}
+
+// Map5 creates a new [Map5] for this world.
+// It is equivalent to [NewMap5].
+func (w *World) Map5[A any, B any, C any, D any, E any]() *Map5[A, B, C, D, E] {
+	return NewMap5[A, B, C, D, E](w)
 }
 
 // NewMap5 creates a new [Map5].
@@ -1713,6 +1743,12 @@ type Map6[A any, B any, C any, D any, E any, F any] struct {
 // See [Map2.New] for an example.
 func (*Map6[A, B, C, D, E, F]) New(world *World) *Map6[A, B, C, D, E, F] {
 	return NewMap6[A, B, C, D, E, F](world)
+}
+
+// Map6 creates a new [Map6] for this world.
+// It is equivalent to [NewMap6].
+func (w *World) Map6[A any, B any, C any, D any, E any, F any]() *Map6[A, B, C, D, E, F] {
+	return NewMap6[A, B, C, D, E, F](w)
 }
 
 // NewMap6 creates a new [Map6].
@@ -2099,6 +2135,12 @@ type Map7[A any, B any, C any, D any, E any, F any, G any] struct {
 // See [Map2.New] for an example.
 func (*Map7[A, B, C, D, E, F, G]) New(world *World) *Map7[A, B, C, D, E, F, G] {
 	return NewMap7[A, B, C, D, E, F, G](world)
+}
+
+// Map7 creates a new [Map7] for this world.
+// It is equivalent to [NewMap7].
+func (w *World) Map7[A any, B any, C any, D any, E any, F any, G any]() *Map7[A, B, C, D, E, F, G] {
+	return NewMap7[A, B, C, D, E, F, G](w)
 }
 
 // NewMap7 creates a new [Map7].
@@ -2501,6 +2543,12 @@ type Map8[A any, B any, C any, D any, E any, F any, G any, H any] struct {
 // See [Map2.New] for an example.
 func (*Map8[A, B, C, D, E, F, G, H]) New(world *World) *Map8[A, B, C, D, E, F, G, H] {
 	return NewMap8[A, B, C, D, E, F, G, H](world)
+}
+
+// Map8 creates a new [Map8] for this world.
+// It is equivalent to [NewMap8].
+func (w *World) Map8[A any, B any, C any, D any, E any, F any, G any, H any]() *Map8[A, B, C, D, E, F, G, H] {
+	return NewMap8[A, B, C, D, E, F, G, H](w)
 }
 
 // NewMap8 creates a new [Map8].
@@ -2919,6 +2967,12 @@ type Map9[A any, B any, C any, D any, E any, F any, G any, H any, I any] struct 
 // See [Map2.New] for an example.
 func (*Map9[A, B, C, D, E, F, G, H, I]) New(world *World) *Map9[A, B, C, D, E, F, G, H, I] {
 	return NewMap9[A, B, C, D, E, F, G, H, I](world)
+}
+
+// Map9 creates a new [Map9] for this world.
+// It is equivalent to [NewMap9].
+func (w *World) Map9[A any, B any, C any, D any, E any, F any, G any, H any, I any]() *Map9[A, B, C, D, E, F, G, H, I] {
+	return NewMap9[A, B, C, D, E, F, G, H, I](w)
 }
 
 // NewMap9 creates a new [Map9].
@@ -3353,6 +3407,12 @@ type Map10[A any, B any, C any, D any, E any, F any, G any, H any, I any, J any]
 // See [Map2.New] for an example.
 func (*Map10[A, B, C, D, E, F, G, H, I, J]) New(world *World) *Map10[A, B, C, D, E, F, G, H, I, J] {
 	return NewMap10[A, B, C, D, E, F, G, H, I, J](world)
+}
+
+// Map10 creates a new [Map10] for this world.
+// It is equivalent to [NewMap10].
+func (w *World) Map10[A any, B any, C any, D any, E any, F any, G any, H any, I any, J any]() *Map10[A, B, C, D, E, F, G, H, I, J] {
+	return NewMap10[A, B, C, D, E, F, G, H, I, J](w)
 }
 
 // NewMap10 creates a new [Map10].
@@ -3803,6 +3863,12 @@ type Map11[A any, B any, C any, D any, E any, F any, G any, H any, I any, J any,
 // See [Map2.New] for an example.
 func (*Map11[A, B, C, D, E, F, G, H, I, J, K]) New(world *World) *Map11[A, B, C, D, E, F, G, H, I, J, K] {
 	return NewMap11[A, B, C, D, E, F, G, H, I, J, K](world)
+}
+
+// Map11 creates a new [Map11] for this world.
+// It is equivalent to [NewMap11].
+func (w *World) Map11[A any, B any, C any, D any, E any, F any, G any, H any, I any, J any, K any]() *Map11[A, B, C, D, E, F, G, H, I, J, K] {
+	return NewMap11[A, B, C, D, E, F, G, H, I, J, K](w)
 }
 
 // NewMap11 creates a new [Map11].
@@ -4269,6 +4335,12 @@ type Map12[A any, B any, C any, D any, E any, F any, G any, H any, I any, J any,
 // See [Map2.New] for an example.
 func (*Map12[A, B, C, D, E, F, G, H, I, J, K, L]) New(world *World) *Map12[A, B, C, D, E, F, G, H, I, J, K, L] {
 	return NewMap12[A, B, C, D, E, F, G, H, I, J, K, L](world)
+}
+
+// Map12 creates a new [Map12] for this world.
+// It is equivalent to [NewMap12].
+func (w *World) Map12[A any, B any, C any, D any, E any, F any, G any, H any, I any, J any, K any, L any]() *Map12[A, B, C, D, E, F, G, H, I, J, K, L] {
+	return NewMap12[A, B, C, D, E, F, G, H, I, J, K, L](w)
 }
 
 // NewMap12 creates a new [Map12].

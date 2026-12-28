@@ -35,8 +35,8 @@ type Velocity struct{ X float64 }
 
 func main() {
 	world := ecs.NewWorld()
-	spawn := ecs.NewMap2[Position, Velocity](world)
-	moving := ecs.NewFilter2[Position, Velocity](world)
+	spawn := world.Map2[Position, Velocity]()
+	moving := world.Filter2[Position, Velocity]()
 	e := spawn.NewEntity(&Position{}, &Velocity{X: 0.5})
 
 	for range 2 {

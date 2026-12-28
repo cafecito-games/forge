@@ -8,7 +8,7 @@ import (
 )
 
 var world = ecs.NewWorld()
-var builder = ecs.NewMap1[Position](world)
+var builder = world.Map1[Position]()
 
 var entity = builder.NewEntity(&Position{})
 var uiElement = world.NewEntity()
@@ -36,7 +36,7 @@ func TestEventsBasic(t *testing.T) {
 		Register(world)
 
 	// Create an entity that triggers the observer's callback
-	builder := ecs.NewMap1[Position](world)
+	builder := world.Map1[Position]()
 	builder.NewEntity(&Position{X: 10, Y: 11})
 }
 

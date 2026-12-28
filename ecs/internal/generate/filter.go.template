@@ -45,6 +45,12 @@ func (*Filter{{.}}{{$genericsShort}}) New(world *World) *Filter{{.}}{{$genericsS
     return NewFilter{{.}}{{$genericsShort}}(world)
 }
 
+// Filter{{.}} creates a new [Filter{{.}}] for this world.
+// It is equivalent to [NewFilter{{.}}].
+func (w *World) Filter{{.}}{{$generics}}() *Filter{{.}}{{$genericsShort}} {
+	return NewFilter{{.}}{{$genericsShort}}(w)
+}
+
 // NewFilter{{.}} creates a new [Filter{{.}}].
 //
 // Use [Filter{{.}}.Query] to obtain a [Query{{.}}].

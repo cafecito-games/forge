@@ -32,7 +32,7 @@ func NewGame() *Game {
 	}
 
 	// Add "global" resources (like game settings, a grid, ...).
-	ecs.AddResource(g.World, &Settings{
+	g.World.AddResource(&Settings{
 		ScreenWidth:  640,
 		ScreenHeight: 480,
 		Scale:        64,
@@ -83,6 +83,6 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 // Layout the game's screen.
 func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
-	set := ecs.GetResource[Settings](g.World)
+	set := g.World.GetResource[Settings]()
 	return int(set.ScreenWidth), int(set.ScreenHeight)
 }

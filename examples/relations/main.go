@@ -27,13 +27,13 @@ func main() {
 	// ####################### Preparations ###########################
 	world := ecs.NewWorld()
 	// Create a component mapper for farms.
-	farmMap := ecs.NewMap1[Farm](world)
+	farmMap := world.Map1[Farm]()
 	// Create a component mapper for farm animals.
-	animalMap := ecs.NewMap3[Weight, IsInFarm, IsOfSpecies](world)
+	animalMap := world.Map3[Weight, IsInFarm, IsOfSpecies]()
 	// Create a filter for farms.
-	farmFilter := ecs.NewFilter1[Farm](world)
+	farmFilter := world.Filter1[Farm]()
 	// Create a filter for farm animals.
-	animalFilter := ecs.NewFilter3[Weight, IsInFarm, IsOfSpecies](world)
+	animalFilter := world.Filter3[Weight, IsInFarm, IsOfSpecies]()
 
 	// ####################### Initialization ###########################
 

@@ -31,8 +31,8 @@ func NewGrid(sx, sy int) Grid {
 }
 
 var world = ecs.NewWorld()
-var mapper = ecs.NewMap2[Position, Velocity](world)
-var filter = ecs.NewFilter2[Position, Velocity](world).Exclusive()
+var mapper = world.Map2[Position, Velocity]()
+var filter = world.Filter2[Position, Velocity]().Exclusive()
 var entity = world.NewEntity()
 
 var registry = ecs.EventRegistry{}
@@ -54,7 +54,7 @@ func TestCreateEmpty(t *testing.T) {
 }
 
 func TestCreateMapper(t *testing.T) {
-	mapper := ecs.NewMap2[Position, Velocity](world)
+	mapper := world.Map2[Position, Velocity]()
 	_ = mapper
 }
 
@@ -96,7 +96,7 @@ func TestRemoveEntity(t *testing.T) {
 }
 
 func TestRemoveEntities(t *testing.T) {
-	filter := ecs.NewFilter2[Position, Velocity](world).Exclusive()
+	filter := world.Filter2[Position, Velocity]().Exclusive()
 
 	world.RemoveEntities(filter.Batch(), nil)
 }
@@ -120,7 +120,7 @@ func TestAddRemoveComponents(t *testing.T) {
 }
 
 func TestAddBatch(t *testing.T) {
-	filter := ecs.NewFilter1[Altitude](world).Exclusive()
+	filter := world.Filter1[Altitude]().Exclusive()
 
 	mapper.AddBatch(
 		filter.Batch(),
@@ -130,7 +130,7 @@ func TestAddBatch(t *testing.T) {
 }
 
 func TestAddBatchFn(t *testing.T) {
-	filter := ecs.NewFilter1[Altitude](world).Exclusive()
+	filter := world.Filter1[Altitude]().Exclusive()
 
 	mapper.AddBatchFn(
 		filter.Batch(),
@@ -141,7 +141,7 @@ func TestAddBatchFn(t *testing.T) {
 }
 
 func TestRemoveBatch(t *testing.T) {
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 
 	mapper.RemoveBatch(
 		filter.Batch(),
@@ -149,7 +149,7 @@ func TestRemoveBatch(t *testing.T) {
 }
 
 func TestFilterQuery(t *testing.T) {
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 
 	query := filter.Query()
 	for query.Next() {
@@ -160,7 +160,7 @@ func TestFilterQuery(t *testing.T) {
 }
 
 func TestFilterQueryTable(t *testing.T) {
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 
 	query := filter.Query()
 	for query.NextTable() {
@@ -174,25 +174,25 @@ func TestFilterQueryTable(t *testing.T) {
 }
 
 func TestFilterWith(t *testing.T) {
-	filter := ecs.NewFilter2[Position, Velocity](world).
+	filter := world.Filter2[Position, Velocity]().
 		With(ecs.C[Altitude]())
 	_ = filter
 }
 
 func TestFilterWithout(t *testing.T) {
-	filter := ecs.NewFilter2[Position, Velocity](world).
+	filter := world.Filter2[Position, Velocity]().
 		Without(ecs.C[Altitude]())
 	_ = filter
 }
 
 func TestFilterExclusive(t *testing.T) {
-	filter := ecs.NewFilter2[Position, Velocity](world).
+	filter := world.Filter2[Position, Velocity]().
 		Exclusive()
 	_ = filter
 }
 
 func TestFilterWithWithout(t *testing.T) {
-	filter := ecs.NewFilter1[Position](world).
+	filter := world.Filter1[Position]().
 		With(ecs.C[Velocity]()).
 		With(ecs.C[Altitude]()).
 		Without(ecs.C[Health]())
@@ -229,7 +229,7 @@ func TestComponentCheck(t *testing.T) {
 }
 
 func TestComponentAccessSingle(t *testing.T) {
-	mapper := ecs.NewMap[Position](world)
+	mapper := world.Map[Position]()
 	entity := mapper.NewEntity(&Position{X: 100, Y: 100})
 
 	if mapper.Has(entity) {
@@ -241,12 +241,12 @@ func TestComponentAccessSingle(t *testing.T) {
 func TestResourcesQuick(t *testing.T) {
 	grid := NewGrid(100, 100)
 
-	ecs.AddResource(world, &grid)
-	_ = ecs.GetResource[Grid](world)
+	world.AddResource(&grid)
+	_ = world.GetResource[Grid]()
 }
 
 func TestResources(t *testing.T) {
-	gridResource := ecs.NewResource[Grid](world)
+	gridResource := world.Resource[Grid]()
 
 	grid := gridResource.Get()
 	_ = grid

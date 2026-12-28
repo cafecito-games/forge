@@ -31,7 +31,7 @@ func main() {
 		Register(world)
 
 	// Create an entity with Position
-	builder := ecs.NewMap1[Position](world)
+	builder := world.Map1[Position]()
 	entity := builder.NewEntity(&Position{X: 0, Y: 0})
 
 	// Create a custom event for teleports

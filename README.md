@@ -84,7 +84,7 @@ func main() {
 
 	// Mappers create entities and access their components.
 	// Create a mapper once and reuse it.
-	mapper := ecs.NewMap2[Position, Velocity](world)
+	mapper := world.Map2[Position, Velocity]()
 
 	for range 1000 {
 		_ = mapper.NewEntity(
@@ -94,7 +94,7 @@ func main() {
 	}
 
 	// Filters are also built once and reused. Each query is a fresh, single-use iterator.
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 
 	for range 5000 {
 		query := filter.Query()

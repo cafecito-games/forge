@@ -132,3 +132,19 @@ func AddResource[T any](w *World, res *T) ResID {
 	w.resources.Add(id, res)
 	return id
 }
+
+// GetResource returns a pointer to the given resource type.
+// Returns nil if there is no such resource. It is equivalent to the function [GetResource].
+//
+// For more efficient repeated access, use [World.Resource].
+func (w *World) GetResource[T any]() *T {
+	return GetResource[T](w)
+}
+
+// AddResource adds a resource to the world and returns its ID.
+// Panics if there is already such a resource. It is equivalent to the function [AddResource].
+//
+// For more efficiency when used repeatedly, use [World.Resource].
+func (w *World) AddResource[T any](res *T) ResID {
+	return AddResource(w, res)
+}
