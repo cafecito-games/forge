@@ -14,9 +14,12 @@
 
 ### Performance
 
+- Encode and decode entities as JSON without allocating per entity. For 1,000 entities on an Apple M3 Pro, encoding dropped from 221 µs to 74 µs and decoding from 387 µs to 111 µs. The JSON format is unchanged.
+
 ### Breaking Changes
 
 - Forge now requires Go 1.27 or later. Upgrade your Go toolchain before updating Forge.
+- Structs that embed `ecs.Entity` and define their own `MarshalJSON` or `UnmarshalJSON` must change. `encoding/json` now ignores those methods and handles only the entity, silently losing other fields. Use a named field such as `Target ecs.Entity`, or define `MarshalJSONTo` and `UnmarshalJSONFrom` on the struct. See [Saving entities as JSON](https://cafecito-games.github.io/forge/unsafe/#saving-entities-as-json).
 
 ## [v0.4.0](https://github.com/cafecito-games/forge/releases/tag/v0.4.0) - 2026-12-19
 

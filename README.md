@@ -134,6 +134,9 @@ It keeps Ark's archetype storage and generic ECS API while changing how it handl
   You still need to coordinate writes and structural changes.
 - **Serialization.** Entity JSON must contain exactly two unsigned 32-bit integers.
   `Unsafe.LoadEntities` validates the entire dump before changing the world and intentionally restores saved generations.
+  Store entities in named fields of types you save as JSON. If a struct embeds `ecs.Entity`, `encoding/json` ignores
+  the struct's own `MarshalJSON` and `UnmarshalJSON`, and its other fields are silently lost.
+  See [Saving entities as JSON](https://cafecito-games.github.io/forge/unsafe/#saving-entities-as-json).
 - **Performance.** Forge stores generations in the entity index, recycles filter and observer IDs, and uses
   relation indexes to narrow large cached queries and batches. Queries with one dynamic target avoid a heap allocation.
 
