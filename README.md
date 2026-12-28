@@ -8,7 +8,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/cafecito-games/forge/ecs.svg)](https://pkg.go.dev/github.com/cafecito-games/forge/ecs)
 [![PR Checks](https://github.com/cafecito-games/forge/actions/workflows/pr-checks.yml/badge.svg?branch=main)](https://github.com/cafecito-games/forge/actions/workflows/pr-checks.yml)
-[![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![License: MIT or Apache 2.0](https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-blue)](#origins-and-licensing)
 
 [User guide](https://cafecito-games.github.io/forge/) ·
@@ -43,7 +43,7 @@ Forge has no built-in systems or scheduler. It is the data store and query engin
 go get github.com/cafecito-games/forge/ecs
 ```
 
-Forge requires Go 1.26 or later.
+Forge requires Go 1.27 or later.
 
 ## AI agent skill
 
@@ -146,7 +146,7 @@ Change the import path and the build tags. The package name stays `ecs`, so call
 
 | | Ark v0.8.4 | Forge |
 | --- | --- | --- |
-| Minimum Go version | 1.24 | 1.26 |
+| Minimum Go version | 1.24 | 1.27 |
 | Import path | `github.com/mlange-42/ark/ecs` | `github.com/cafecito-games/forge/ecs` |
 | Debug build tag | `ark_debug` | `forge_debug` |
 | Tiny build tag | `ark_tiny` | `forge_tiny` |

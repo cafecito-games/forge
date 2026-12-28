@@ -102,21 +102,21 @@ tasks:
   format:
     desc: Format Go sources and tidy the Go modules
     cmds:
-      - gofmt -w .
+      - '"$(go env GOROOT)/bin/gofmt" -w .'
       - for dir in {{.MODULES}}; do (cd "$dir" && go mod tidy); done
 
   format:check:
     desc: Verify Go formatting
     cmds:
       - |
-        files=$(gofmt -l .)
+        files=$("$(go env GOROOT)/bin/gofmt" -l .)
         if [ -n "$files" ]; then
           echo "$files"
           exit 1
         fi
 
   lint:
-    desc: Run golangci-lint v2.11 for the default and tagged builds
+    desc: Run golangci-lint v2.16 for the default and tagged builds
     cmds:
       - golangci-lint run --allow-serial-runners
       - golangci-lint run --allow-serial-runners --build-tags=forge_tiny

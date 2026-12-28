@@ -14,7 +14,7 @@ The [guide](https://cafecito-games.github.io/forge/) and
 
 ## Set up a project
 
-Use Go 1.26 or later. For a new module, run `go mod init` with the project's module
+Use Go 1.27 or later. For a new module, run `go mod init` with the project's module
 path. If Forge is missing, run `go get github.com/cafecito-games/forge/ecs`
 from that module. Add the import before running `go mod tidy`. Review module changes.
 

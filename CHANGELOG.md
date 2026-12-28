@@ -14,6 +14,8 @@
 
 ### Breaking Changes
 
+- Forge now requires Go 1.27 or later. Upgrade your Go toolchain before updating Forge.
+
 ## [v0.4.0](https://github.com/cafecito-games/forge/releases/tag/v0.4.0) - 2026-12-19
 
 ### Added
