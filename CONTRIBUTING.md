@@ -4,7 +4,7 @@
 
 ## Development
 
-Forge requires Go 1.26 or later. Use Go 1.26.x, Task 3 and golangci-lint 2.11 to match CI.
+Forge requires Go 1.27 or later. Use Go 1.27.x, Task 3 and golangci-lint 2.16 to match CI.
 
 On Linux, `task ci` builds the Ebitengine example. On Ubuntu, install the same
 development packages as [PR Checks](.github/workflows/pr-checks.yml) once per

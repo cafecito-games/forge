@@ -84,7 +84,7 @@ type InitializerSystem struct {
 // Initialize the system
 func (s *InitializerSystem) Initialize(w *ecs.World) {
 	// Initialize entities with Position and Velocity
-	mapper := ecs.NewMap2[Position, Velocity](w)
+	mapper := w.Map2[Position, Velocity]()
 	mapper.NewBatchFn(s.Count, func(_ ecs.Entity, pos *Position, vel *Velocity) {
 		pos.X = rand.Float64() * 100
 		pos.Y = rand.Float64() * 100

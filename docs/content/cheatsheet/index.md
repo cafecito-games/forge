@@ -204,7 +204,7 @@ Resources are "global", singleton-like data structures that are not associated t
 
 {{% details closed="true" group="resources" title="📦 Adding and **getting resources**, the simple but slower way (&approx;20ns)" %}}
 {{< code-func cheatsheet_test.go TestResourcesQuick >}}
-API: {{< api ecs AddResource >}}, {{< api ecs GetResource >}}
+API: {{< api ecs World.AddResource >}}, {{< api ecs World.GetResource >}}
 {{% /details %}}
 
 {{% details closed="true" group="resources" title="📦 For **repeated access**, better use a resource accessor (`Get()` &approx;1ns)" %}}

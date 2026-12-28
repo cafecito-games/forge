@@ -78,6 +78,13 @@ func FuzzEntityEncoding(f *testing.F) {
 				t.Fatal("invalid JSON accepted")
 			}
 		}
+		var streamed Entity
+		if json.Unmarshal(data, &streamed) == nil {
+			var expected Entity
+			if expected.UnmarshalJSON(data) != nil || streamed != expected {
+				t.Fatal("streaming JSON differs")
+			}
+		}
 		if err := e.UnmarshalBinary(data); (err == nil) != (len(data) == 8) {
 			t.Fatal("invalid binary length")
 		}

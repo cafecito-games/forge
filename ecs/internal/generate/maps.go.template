@@ -44,6 +44,12 @@ func (*Map{{.}}{{$genericsShort}}) New(world *World) *Map{{.}}{{$genericsShort}}
     return NewMap{{.}}{{$genericsShort}}(world)
 }
 
+// Map{{.}} creates a new [Map{{.}}] for this world.
+// It is equivalent to [NewMap{{.}}].
+func (w *World) Map{{.}}{{$generics}}() *Map{{.}}{{$genericsShort}} {
+	return NewMap{{.}}{{$genericsShort}}(w)
+}
+
 // NewMap{{.}} creates a new [Map{{.}}].
 //
 // See also [Map{{.}}.New] for a shortcut when constructing an already defined instance.

@@ -1,7 +1,7 @@
 # Working on Forge
 
 These instructions apply throughout the repository. Forge is an independent fork of Ark.
-Use Go 1.26 or later and keep the core library dependency-free. See
+Use Go 1.27 or later and keep the core library dependency-free. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the development and release workflows.
 
 ## Changelog

@@ -25,6 +25,12 @@ func (*Exchange1[A]) New(world *World) *Exchange1[A] {
 	return NewExchange1[A](world)
 }
 
+// Exchange1 creates an [Exchange1] for this world.
+// It is equivalent to [NewExchange1].
+func (w *World) Exchange1[A any]() *Exchange1[A] {
+	return NewExchange1[A](w)
+}
+
 // NewExchange1 creates an [Exchange1].
 //
 // See also [Exchange1.New] for a shortcut when constructing an already defined instance.
@@ -215,6 +221,12 @@ type Exchange2[A any, B any] struct {
 // It is a helper method, intended to avoid repeated listing of type parameters.
 func (*Exchange2[A, B]) New(world *World) *Exchange2[A, B] {
 	return NewExchange2[A, B](world)
+}
+
+// Exchange2 creates an [Exchange2] for this world.
+// It is equivalent to [NewExchange2].
+func (w *World) Exchange2[A any, B any]() *Exchange2[A, B] {
+	return NewExchange2[A, B](w)
 }
 
 // NewExchange2 creates an [Exchange2].
@@ -419,6 +431,12 @@ type Exchange3[A any, B any, C any] struct {
 // See [Exchange2.New] for an example.
 func (*Exchange3[A, B, C]) New(world *World) *Exchange3[A, B, C] {
 	return NewExchange3[A, B, C](world)
+}
+
+// Exchange3 creates an [Exchange3] for this world.
+// It is equivalent to [NewExchange3].
+func (w *World) Exchange3[A any, B any, C any]() *Exchange3[A, B, C] {
+	return NewExchange3[A, B, C](w)
 }
 
 // NewExchange3 creates an [Exchange3].
@@ -631,6 +649,12 @@ type Exchange4[A any, B any, C any, D any] struct {
 // See [Exchange2.New] for an example.
 func (*Exchange4[A, B, C, D]) New(world *World) *Exchange4[A, B, C, D] {
 	return NewExchange4[A, B, C, D](world)
+}
+
+// Exchange4 creates an [Exchange4] for this world.
+// It is equivalent to [NewExchange4].
+func (w *World) Exchange4[A any, B any, C any, D any]() *Exchange4[A, B, C, D] {
+	return NewExchange4[A, B, C, D](w)
 }
 
 // NewExchange4 creates an [Exchange4].
@@ -851,6 +875,12 @@ type Exchange5[A any, B any, C any, D any, E any] struct {
 // See [Exchange2.New] for an example.
 func (*Exchange5[A, B, C, D, E]) New(world *World) *Exchange5[A, B, C, D, E] {
 	return NewExchange5[A, B, C, D, E](world)
+}
+
+// Exchange5 creates an [Exchange5] for this world.
+// It is equivalent to [NewExchange5].
+func (w *World) Exchange5[A any, B any, C any, D any, E any]() *Exchange5[A, B, C, D, E] {
+	return NewExchange5[A, B, C, D, E](w)
 }
 
 // NewExchange5 creates an [Exchange5].
@@ -1079,6 +1109,12 @@ type Exchange6[A any, B any, C any, D any, E any, F any] struct {
 // See [Exchange2.New] for an example.
 func (*Exchange6[A, B, C, D, E, F]) New(world *World) *Exchange6[A, B, C, D, E, F] {
 	return NewExchange6[A, B, C, D, E, F](world)
+}
+
+// Exchange6 creates an [Exchange6] for this world.
+// It is equivalent to [NewExchange6].
+func (w *World) Exchange6[A any, B any, C any, D any, E any, F any]() *Exchange6[A, B, C, D, E, F] {
+	return NewExchange6[A, B, C, D, E, F](w)
 }
 
 // NewExchange6 creates an [Exchange6].
@@ -1315,6 +1351,12 @@ type Exchange7[A any, B any, C any, D any, E any, F any, G any] struct {
 // See [Exchange2.New] for an example.
 func (*Exchange7[A, B, C, D, E, F, G]) New(world *World) *Exchange7[A, B, C, D, E, F, G] {
 	return NewExchange7[A, B, C, D, E, F, G](world)
+}
+
+// Exchange7 creates an [Exchange7] for this world.
+// It is equivalent to [NewExchange7].
+func (w *World) Exchange7[A any, B any, C any, D any, E any, F any, G any]() *Exchange7[A, B, C, D, E, F, G] {
+	return NewExchange7[A, B, C, D, E, F, G](w)
 }
 
 // NewExchange7 creates an [Exchange7].
@@ -1559,6 +1601,12 @@ type Exchange8[A any, B any, C any, D any, E any, F any, G any, H any] struct {
 // See [Exchange2.New] for an example.
 func (*Exchange8[A, B, C, D, E, F, G, H]) New(world *World) *Exchange8[A, B, C, D, E, F, G, H] {
 	return NewExchange8[A, B, C, D, E, F, G, H](world)
+}
+
+// Exchange8 creates an [Exchange8] for this world.
+// It is equivalent to [NewExchange8].
+func (w *World) Exchange8[A any, B any, C any, D any, E any, F any, G any, H any]() *Exchange8[A, B, C, D, E, F, G, H] {
+	return NewExchange8[A, B, C, D, E, F, G, H](w)
 }
 
 // NewExchange8 creates an [Exchange8].

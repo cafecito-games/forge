@@ -14,8 +14,8 @@ type CreateStars struct{}
 
 // Initialize the system.
 func (s *CreateStars) Initialize(w *ecs.World) {
-	set := ecs.GetResource[Settings](w)
-	builder := ecs.NewMap3[From, To, Brightness](w)
+	set := w.GetResource[Settings]()
+	builder := w.Map3[From, To, Brightness]()
 
 	builder.NewBatchFn(set.StarsCount, func(entity ecs.Entity, from *From, to *To, br *Brightness) {
 		resetStar(from, to, br, set)
@@ -37,7 +37,7 @@ func (s *MoveStars) Initialize(w *ecs.World) {
 
 // Update the system.
 func (s *MoveStars) Update(w *ecs.World) {
-	scale := ecs.GetResource[Settings](w).Scale
+	scale := w.GetResource[Settings]().Scale
 	mouseX, mouseY := ebiten.CursorPosition()
 	x, y := float32(mouseX)*scale, float32(mouseY)*scale
 
@@ -63,7 +63,7 @@ func (s *ResetStars) Initialize(w *ecs.World) {
 
 // Update the system.
 func (s *ResetStars) Update(w *ecs.World) {
-	set := ecs.GetResource[Settings](w)
+	set := w.GetResource[Settings]()
 
 	query := s.filter.Query()
 	for query.Next() {
@@ -110,7 +110,7 @@ func (s *RenderStars) Initialize(w *ecs.World) {
 
 // Draw the system.
 func (s *RenderStars) Draw(w *ecs.World, screen *ebiten.Image) {
-	scale := ecs.GetResource[Settings](w).Scale
+	scale := w.GetResource[Settings]().Scale
 
 	query := s.filter.Query()
 	for query.Next() {

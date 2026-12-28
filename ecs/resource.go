@@ -25,6 +25,14 @@ func NewResource[T any](w *World) Resource[T] {
 	}
 }
 
+// Resource creates a new [Resource] mapper for this world.
+// This does not add a resource to the world. It is equivalent to [NewResource].
+//
+// See also [World.AddResource].
+func (w *World) Resource[T any]() Resource[T] {
+	return NewResource[T](w)
+}
+
 // Add adds a resource to the world.
 //
 // Panics if there is already a resource of the given type.

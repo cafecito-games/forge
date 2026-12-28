@@ -42,6 +42,12 @@ func (*Exchange{{.}}{{$genericsShort}}) New(world *World) *Exchange{{.}}{{$gener
     return NewExchange{{.}}{{$genericsShort}}(world)
 }
 
+// Exchange{{.}} creates an [Exchange{{.}}] for this world.
+// It is equivalent to [NewExchange{{.}}].
+func (w *World) Exchange{{.}}{{$generics}}() *Exchange{{.}}{{$genericsShort}} {
+	return NewExchange{{.}}{{$genericsShort}}(w)
+}
+
 // NewExchange{{.}} creates an [Exchange{{.}}].
 //
 // See also [Exchange{{.}}.New] for a shortcut when constructing an already defined instance.

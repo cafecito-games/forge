@@ -11,7 +11,6 @@ package main
 import (
 	"log"
 
-	"github.com/cafecito-games/forge/ecs"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -22,7 +21,7 @@ func main() {
 	game := NewGame()
 
 	// Create a window.
-	s := ecs.GetResource[Settings](game.World)
+	s := game.World.GetResource[Settings]()
 	ebiten.SetWindowSize(int(s.ScreenWidth), int(s.ScreenHeight))
 	ebiten.SetWindowTitle("Stars!")
 

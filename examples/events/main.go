@@ -39,7 +39,7 @@ func main() {
 		Register(world)
 
 	// A mapper for creating entities with Position and Velocity
-	builder := ecs.NewMap2[Position, Velocity](world)
+	builder := world.Map2[Position, Velocity]()
 
 	// Create an entity with Position and Velocity
 	entity := builder.NewEntity(

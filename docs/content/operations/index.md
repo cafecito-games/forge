@@ -18,7 +18,7 @@ They are parametrized by the component types they handle.
 
 {{< code-func operations_test.go TestComponentMapper >}}
 
-In this example, the `2` in {{< api ecs NewMap2 >}} denotes the number of mapped components.
+In this example, the `2` in {{< api ecs World.Map2 >}} denotes the number of mapped components.
 Unfortunately, this is required due to the limitations of Go's generics.
 
 In addition to {{< api ecs Map1 >}}, {{< api ecs Map2 >}}, etc., there is {{< api ecs Map >}}.
@@ -53,8 +53,8 @@ For a fixed set wider than Map12, let each subsystem declare its slots before bu
 
 ```go
 builder := ecs.NewLayoutBuilder(world)
-pos := ecs.SlotFor[Position](builder)
-hp := ecs.SlotFor[Health](builder)
+pos := builder.SlotFor[Position]()
+hp := builder.SlotFor[Health]()
 player := builder.Build()
 e := player.NewEntityFn(func(row ecs.InitRow) {
     pos.Set(row, Position{X: x, Y: y})

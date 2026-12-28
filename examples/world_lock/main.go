@@ -24,7 +24,7 @@ func main() {
 	world := ecs.NewWorld()
 
 	// Create a mapper to build entities with Position and Energy components.
-	builder := ecs.NewMap2[Position, Energy](world)
+	builder := world.Map2[Position, Energy]()
 
 	// Create 1000 entities with random positions and energy values.
 	builder.NewBatchFn(1000, func(entity ecs.Entity, p *Position, e *Energy) {
@@ -40,7 +40,7 @@ func main() {
 func run(world *ecs.World) {
 	// Create a filter to query entities with an Energy component that also have an (unused) Position component.
 	// Reuse the filter across multiple iterations for maximum performance.
-	filter := ecs.NewFilter1[Energy](world).With(ecs.C[Position]())
+	filter := world.Filter1[Energy]().With(ecs.C[Position]())
 
 	// List of entities to remove after the query iteration.
 	// Reuse this to avoid allocations.

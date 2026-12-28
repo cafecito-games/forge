@@ -1,11 +1,17 @@
 package ecs
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"encoding/json/jsontext"
+	"errors"
 	"fmt"
 	"reflect"
+	"strconv"
 )
+
+var errEntityJSON = errors.New("expected [entity ID, generation] as two unsigned 32-bit integers")
 
 // entityID is the type for entity IDs.
 type entityID uint32
@@ -27,6 +33,12 @@ var entityIndexSize = reflect.TypeFor[entityIndex]().Size()
 // For stored entities, it may be necessary to check their alive status with [World.Alive].
 //
 // ⚠️ Always store entities by value, never by pointer!
+//
+// ⚠️ Prefer a named field over embedding Entity in types that are saved as JSON.
+// An embedded Entity promotes [Entity.MarshalJSONTo] and [Entity.UnmarshalJSONFrom],
+// which encoding/json prefers over MarshalJSON and UnmarshalJSON methods of the outer type.
+// The outer type's other fields are then silently lost.
+// A type that must embed Entity needs its own MarshalJSONTo and UnmarshalJSONFrom.
 //
 // In Forge, entities are returned to a pool when they are removed from the world.
 // These entities can be recycled, with the same ID ([Entity.ID]), but an incremented generation ([Entity.Gen]).
@@ -80,11 +92,52 @@ func (e *Entity) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	if len(arr) != 2 || arr[0] == nil || arr[1] == nil {
-		return fmt.Errorf("expected [entity ID, generation] as two unsigned 32-bit integers")
+		return errEntityJSON
 	}
 	e.id = entityID(*arr[0])
 	e.gen = *arr[1]
 
+	return nil
+}
+
+// MarshalJSONTo writes the same representation as [Entity.MarshalJSON] without intermediate allocations.
+// It is used automatically by encoding/json and encoding/json/v2.
+func (e Entity) MarshalJSONTo(encoder *jsontext.Encoder) error {
+	buf := append(encoder.AvailableBuffer(), '[')
+	buf = strconv.AppendUint(buf, uint64(e.id), 10)
+	buf = append(buf, ',')
+	buf = strconv.AppendUint(buf, uint64(e.gen), 10)
+	return encoder.WriteValue(append(buf, ']'))
+}
+
+// UnmarshalJSONFrom requires an array of exactly two unsigned 32-bit integers.
+// It is used automatically by encoding/json and encoding/json/v2.
+// An error leaves the receiver unchanged.
+//
+// For serialization purposes only. Do not use this to create entities!
+func (e *Entity) UnmarshalJSONFrom(decoder *jsontext.Decoder) error {
+	// Reading the whole value first keeps the decoder in a valid position on errors.
+	value, err := decoder.ReadValue()
+	if err != nil {
+		return err
+	}
+	if value.Kind() != '[' {
+		return errEntityJSON
+	}
+	id, gen, ok := bytes.Cut(value[1:len(value)-1], []byte{','})
+	if !ok {
+		return errEntityJSON
+	}
+	parsedID, err := strconv.ParseUint(string(bytes.TrimSpace(id)), 10, 32)
+	if err != nil {
+		return errEntityJSON
+	}
+	parsedGen, err := strconv.ParseUint(string(bytes.TrimSpace(gen)), 10, 32)
+	if err != nil {
+		return errEntityJSON
+	}
+	e.id = entityID(parsedID)
+	e.gen = uint32(parsedGen)
 	return nil
 }
 

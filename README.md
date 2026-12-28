@@ -8,7 +8,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/cafecito-games/forge/ecs.svg)](https://pkg.go.dev/github.com/cafecito-games/forge/ecs)
 [![PR Checks](https://github.com/cafecito-games/forge/actions/workflows/pr-checks.yml/badge.svg?branch=main)](https://github.com/cafecito-games/forge/actions/workflows/pr-checks.yml)
-[![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![License: MIT or Apache 2.0](https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-blue)](#origins-and-licensing)
 
 [User guide](https://cafecito-games.github.io/forge/) ·
@@ -43,7 +43,7 @@ Forge has no built-in systems or scheduler. It is the data store and query engin
 go get github.com/cafecito-games/forge/ecs
 ```
 
-Forge requires Go 1.26 or later.
+Forge requires Go 1.27 or later.
 
 ## AI agent skill
 
@@ -84,7 +84,7 @@ func main() {
 
 	// Mappers create entities and access their components.
 	// Create a mapper once and reuse it.
-	mapper := ecs.NewMap2[Position, Velocity](world)
+	mapper := world.Map2[Position, Velocity]()
 
 	for range 1000 {
 		_ = mapper.NewEntity(
@@ -94,7 +94,7 @@ func main() {
 	}
 
 	// Filters are also built once and reused. Each query is a fresh, single-use iterator.
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 
 	for range 5000 {
 		query := filter.Query()
@@ -134,6 +134,9 @@ It keeps Ark's archetype storage and generic ECS API while changing how it handl
   You still need to coordinate writes and structural changes.
 - **Serialization.** Entity JSON must contain exactly two unsigned 32-bit integers.
   `Unsafe.LoadEntities` validates the entire dump before changing the world and intentionally restores saved generations.
+  Store entities in named fields of types you save as JSON. If a struct embeds `ecs.Entity`, `encoding/json` ignores
+  the struct's own `MarshalJSON` and `UnmarshalJSON`, and its other fields are silently lost.
+  See [Saving entities as JSON](https://cafecito-games.github.io/forge/unsafe/#saving-entities-as-json).
 - **Performance.** Forge stores generations in the entity index, recycles filter and observer IDs, and uses
   relation indexes to narrow large cached queries and batches. Queries with one dynamic target avoid a heap allocation.
 
@@ -146,7 +149,7 @@ Change the import path and the build tags. The package name stays `ecs`, so call
 
 | | Ark v0.8.4 | Forge |
 | --- | --- | --- |
-| Minimum Go version | 1.24 | 1.26 |
+| Minimum Go version | 1.24 | 1.27 |
 | Import path | `github.com/mlange-42/ark/ecs` | `github.com/cafecito-games/forge/ecs` |
 | Debug build tag | `ark_debug` | `forge_debug` |
 | Tiny build tag | `ark_tiny` | `forge_tiny` |

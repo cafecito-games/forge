@@ -61,7 +61,7 @@ func TestEntityAlive(t *testing.T) {
 
 func TestQuery(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 	// Obtain a query.
 	query := filter.Query()
 	// Iterate the query.
@@ -76,9 +76,9 @@ func TestResource(t *testing.T) {
 	// Create a resource.
 	var worldGrid Grid = NewGrid(100, 100)
 	// Add it to the world.
-	ecs.AddResource(world, &worldGrid)
+	world.AddResource(&worldGrid)
 
 	// Elsewhere, get the resource from the world.
-	grid := ecs.GetResource[Grid](world)
+	grid := world.GetResource[Grid]()
 	_ = grid
 }

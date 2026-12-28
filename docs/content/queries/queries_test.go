@@ -24,7 +24,7 @@ type Altitude struct {
 
 func TestQueriesBasic(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 	// Obtain a query.
 	query := filter.Query()
 	// Iterate the query.
@@ -38,7 +38,7 @@ func TestQueriesBasic(t *testing.T) {
 
 func TestQueriesTables(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 	// Obtain a query.
 	query := filter.Query()
 	// Iterate the query in a table-based way.
@@ -56,7 +56,7 @@ func TestQueriesTables(t *testing.T) {
 
 func TestQueriesLock(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter1[Altitude](world)
+	filter := world.Filter1[Altitude]()
 	// Create a slice to collect entities.
 	// Ideally, store this permanently for re-use.
 	toRemove := []ecs.Entity{}
@@ -81,7 +81,7 @@ func TestQueriesLock(t *testing.T) {
 
 func TestQueriesWith(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter1[Position](world).
+	filter := world.Filter1[Position]().
 		With(ecs.C[Velocity](), ecs.C[Altitude]())
 
 	// Obtain a query.
@@ -91,7 +91,7 @@ func TestQueriesWith(t *testing.T) {
 
 func TestQueriesWith2(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter1[Position](world).
+	filter := world.Filter1[Position]().
 		With(ecs.C[Velocity]()).
 		With(ecs.C[Altitude]())
 
@@ -102,7 +102,7 @@ func TestQueriesWith2(t *testing.T) {
 
 func TestQueriesWithout(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter1[Position](world).
+	filter := world.Filter1[Position]().
 		Without(ecs.C[Velocity](), ecs.C[Altitude]())
 
 	// Obtain a query.
@@ -112,7 +112,7 @@ func TestQueriesWithout(t *testing.T) {
 
 func TestQueriesWithout2(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter1[Position](world).
+	filter := world.Filter1[Position]().
 		Without(ecs.C[Velocity]()).
 		Without(ecs.C[Altitude]())
 
@@ -123,7 +123,7 @@ func TestQueriesWithout2(t *testing.T) {
 
 func TestQueriesExclusive(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter1[Position](world).
+	filter := world.Filter1[Position]().
 		Exclusive()
 
 	// Obtain a query.
@@ -133,9 +133,9 @@ func TestQueriesExclusive(t *testing.T) {
 
 func TestQueriesOptional(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 	// Create a component mapper.
-	altMap := ecs.NewMap[Altitude](world)
+	altMap := world.Map[Altitude]()
 
 	// Obtain a query.
 	query := filter.Query()
@@ -153,7 +153,7 @@ func TestQueriesOptional(t *testing.T) {
 
 func TestQueriesCached(t *testing.T) {
 	// Create a filter.
-	filter := ecs.NewFilter2[Position, Velocity](world).
+	filter := world.Filter2[Position, Velocity]().
 		Register() // Register it to the cache.
 
 	// Obtain a query.

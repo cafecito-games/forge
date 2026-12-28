@@ -28,6 +28,12 @@ func NewMap[T any](w *World) *Map[T] {
 	}
 }
 
+// Map creates a new [Map] for this world.
+// It is equivalent to [NewMap].
+func (w *World) Map[T any]() *Map[T] {
+	return NewMap[T](w)
+}
+
 // New creates a new [Map]. It is safe to call on `nil` instance.
 // It is a helper method, intended to avoid repeated specification of the type parameter.
 func (*Map[A]) New(world *World) *Map[A] {

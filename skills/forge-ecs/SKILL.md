@@ -14,7 +14,7 @@ The [guide](https://cafecito-games.github.io/forge/) and
 
 ## Set up a project
 
-Use Go 1.26 or later. For a new module, run `go mod init` with the project's module
+Use Go 1.27 or later. For a new module, run `go mod init` with the project's module
 path. If Forge is missing, run `go get github.com/cafecito-games/forge/ecs`
 from that module. Add the import before running `go mod tidy`. Review module changes.
 
@@ -35,8 +35,8 @@ type Velocity struct{ X float64 }
 
 func main() {
 	world := ecs.NewWorld()
-	spawn := ecs.NewMap2[Position, Velocity](world)
-	moving := ecs.NewFilter2[Position, Velocity](world)
+	spawn := world.Map2[Position, Velocity]()
+	moving := world.Filter2[Position, Velocity]()
 	e := spawn.NewEntity(&Position{}, &Velocity{X: 0.5})
 
 	for range 2 {
@@ -72,6 +72,10 @@ func main() {
   After removal or reset, check `world.Alive(e)` before using a retained handle.
   Reacquire component pointers after structural changes or table growth. Check
   for missing components when using a mapper on an arbitrary live entity.
+- Store entities in named fields of types saved as JSON (`Target ecs.Entity`).
+  Never rely on `MarshalJSON` or `UnmarshalJSON` in a struct that embeds
+  `ecs.Entity`. `encoding/json` silently prefers the promoted `MarshalJSONTo`
+  and `UnmarshalJSONFrom`, so only the entity is saved and other fields are lost.
 - If using change trackers, mark direct pointer writes with `tracker.Mark(e)`
   or use `tracker.Edit`. Keep a cursor per consumer, rebuild the snapshot on
   incomplete history and advance the cursor only after successful processing.
@@ -92,11 +96,17 @@ Trace world creation, system order, callbacks and cleanup across package boundar
 2. Trace stored handles, pointers and column slices across ticks, resets and
    table moves. Compare filter requirements with actual component access.
    Check tracker consumers for missed writes and parallel systems for overlap.
-3. Inspect hot loops for repeated mapper/filter construction, random mapper
+3. Search for structs that embed `ecs.Entity`, directly or through another type,
+   for example with ``grep -rnE '^[[:space:]]*\*?ecs\.Entity[[:space:]]*(`|//|$)' --include='*.go' .``.
+   If such a type can reach JSON encoding, report lost fields as a data-loss bug,
+   even when it defines `MarshalJSON`. Fix it with a named field. If embedding must
+   stay, define `MarshalJSONTo` and `UnmarshalJSONFrom` on the outer type. Keep the
+   existing JSON shape and verify a round trip against an existing save.
+4. Inspect hot loops for repeated mapper/filter construction, random mapper
    lookups during iteration and repeated archetype moves. Consider query access,
    combined exchanges or batches. For many archetypes, benchmark registering
    frequently reused filters. Separate measured costs from hypotheses.
-4. Run relevant package tests. Exercise early exits followed by a spawn and
+5. Run relevant package tests. Exercise early exits followed by a spawn and
    removal followed by ID reuse when testing lifetime fixes. Use
    `go test -tags forge_debug ./...` for extra checks and `go test -race ./...`
    for concurrency where supported. Compare representative benchmarks with

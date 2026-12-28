@@ -26,14 +26,14 @@ type Altitude struct {
 
 func TestNewBatch(t *testing.T) {
 	// Create a component mapper.
-	mapper := ecs.NewMap2[Position, Velocity](world)
+	mapper := world.Map2[Position, Velocity]()
 	// Create a batch of 100 entities.
 	mapper.NewBatch(100, &Position{}, &Velocity{X: 1, Y: -1})
 }
 
 func TestNewBatchFn(t *testing.T) {
 	// Create a component mapper.
-	mapper := ecs.NewMap2[Position, Velocity](world)
+	mapper := world.Map2[Position, Velocity]()
 	// Create a batch of 100 entities using a callback.
 	mapper.NewBatchFn(100, func(entity ecs.Entity, pos *Position, vel *Velocity) {
 		pos.X = rand.Float64() * 100
@@ -49,14 +49,14 @@ func TestBatchComponents(t *testing.T) {
 	world := ecs.NewWorld()
 
 	// Create a component mapper.
-	mapper := ecs.NewMap2[Position, Velocity](world)
+	mapper := world.Map2[Position, Velocity]()
 	// Create some entities.
 	for range 100 {
 		world.NewEntity()
 	}
 
 	// Create a filter.
-	filter := ecs.NewFilter0(world)
+	filter := world.Filter0()
 	// Batch-add components.
 	mapper.AddBatch(filter.Batch(), &Position{}, &Velocity{X: 1, Y: -1})
 
@@ -71,12 +71,12 @@ func TestBatchComponents(t *testing.T) {
 
 func TestRemoveEntities(t *testing.T) {
 	// Create a component mapper.
-	mapper := ecs.NewMap2[Position, Velocity](world)
+	mapper := world.Map2[Position, Velocity]()
 	// Create some entities.
 	mapper.NewBatch(10, &Position{}, &Velocity{X: 1, Y: -1})
 
 	// Create a filter.
-	filter := ecs.NewFilter2[Position, Velocity](world)
+	filter := world.Filter2[Position, Velocity]()
 	// Remove all matching entities. The callback can also be nil.
 	world.RemoveEntities(filter.Batch(), func(entity ecs.Entity) {
 		fmt.Println("Removing", entity)
@@ -86,7 +86,7 @@ func TestRemoveEntities(t *testing.T) {
 func TestLayoutBatch(t *testing.T) {
 	positions := []Position{{X: 1, Y: 2}, {X: 3, Y: 4}}
 	builder := ecs.NewLayoutBuilder(world)
-	pos := ecs.SlotFor[Position](builder)
+	pos := builder.SlotFor[Position]()
 	players := builder.Build()
 	players.NewBatchFn(len(positions), func(i int, row ecs.InitRow) {
 		pos.Set(row, positions[i])
@@ -96,7 +96,7 @@ func TestLayoutBatch(t *testing.T) {
 func TestAppendBatch(t *testing.T) {
 	records := []int{71, 39, 105}
 	builder := ecs.NewLayoutBuilder(world)
-	networkID := ecs.SlotFor[int](builder)
+	networkID := builder.SlotFor[int]()
 	mobs := builder.Build()
 	entities := make([]ecs.Entity, 0, len(records))
 	index := make(map[int]ecs.Entity, len(records))

@@ -15,7 +15,7 @@ A world can contain up to 256 resources (64 with build tag `forge_tiny`).
 ## Adding resources
 
 Resources are Go structs that can contain any types of variables, just like [components](../concepts/#components).
-Simply instantiate your resource and add a pointer to it to the world using {{< api ecs AddResource >}},
+Simply instantiate your resource and add a pointer to it to the world using {{< api ecs World.AddResource >}},
 typically during world initialization:
 
 {{< code-func resources_test.go TestAddResource >}}
@@ -25,7 +25,7 @@ and changes are reflected in code that retrieves the resource from the world (se
 
 ## Direct access
 
-Resources can be retrieved from the world by their type, with {{< api ecs GetResource >}}:
+Resources can be retrieved from the world by their type, with {{< api ecs World.GetResource >}}:
 
 {{< code-func resources_test.go TestResourceWorld 0 2 >}}
 

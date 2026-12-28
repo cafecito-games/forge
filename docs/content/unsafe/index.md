@@ -63,6 +63,33 @@ The JSON representation of an entity must contain exactly two unsigned 32-bit in
 The binary format uses exactly eight bytes, with the ID followed by the generation in big-endian order.
 Decoding errors leave the receiver unchanged. Decoding a handle does not establish that it is alive.
 
+### Saving entities as JSON
+
+Store entities in named fields of the types you save:
+
+```go
+type Targeting struct {
+    Target ecs.Entity
+    Range  float64
+}
+```
+
+Avoid embedding {{< api ecs Entity >}} in a type that is saved as JSON.
+The embedded entity promotes its {{< api ecs Entity.MarshalJSONTo >}} and {{< api ecs Entity.UnmarshalJSONFrom >}} methods,
+which `encoding/json` prefers over `MarshalJSON` and `UnmarshalJSON`:
+
+```go
+type NamedEntity struct {
+    ecs.Entity
+    Name string
+}
+
+// Never called by encoding/json. NamedEntity is saved as [2,3] and Name is lost without an error.
+func (n NamedEntity) MarshalJSON() ([]byte, error) { /* ... */ }
+```
+
+If a type must embed an entity, define `MarshalJSONTo` and `UnmarshalJSONFrom` on it instead.
+
 ## Limitations
 
 Besides not being type-safe (i.e. you can cast to anything without an immediate error), the unsafe API has a few limitations:
